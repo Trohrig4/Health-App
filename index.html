@@ -6,27 +6,43 @@
   <title>My patient record | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
-    :root { color-scheme: light dark; }
-    body { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.6; margin: 0; padding: 1rem; }
-    main { max-width: 48rem; margin: 0 auto; }
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f3f6fb; color: #172033; }
+    * { box-sizing: border-box; }
+    body { font-size: 1rem; line-height: 1.6; margin: 0; padding: clamp(1rem, 4vw, 2.5rem); background: #f3f6fb; }
+    main { max-width: 58rem; margin: 0 auto; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.04em; margin: 0 0 .35rem; line-height: 1.15; }
+    h2 { font-size: 1.25rem; letter-spacing: -.02em; margin: 0 0 1rem; }
     section { margin-block: 1.5rem; }
-    h1, h2 { line-height: 1.25; }
-    dl { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr); gap: .65rem 1rem; }
-    dt { font-weight: 700; }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    .result-list { list-style: none; padding: 0; margin: 0; }
-    .result-list li { border: 1px solid; border-radius: .5rem; padding: .9rem; margin-block: .7rem; }
-    .result-list h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
-    .result-value { font-size: 1.15rem; font-weight: 650; }
-    .result-date { font-size: .9rem; margin-top: .25rem; }
-    .error { border: 1px solid; border-radius: .5rem; padding: .75rem; }
+    #signed-out, #record > section, .identity-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); box-shadow: 0 8px 24px rgba(23, 32, 51, .045); }
+    .page-intro { color: #64748b; margin: 0 0 1.5rem; }
+    .identity-card { margin-top: 1.5rem; }
+    dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem 1rem; margin: 0; }
+    dt { color: #64748b; font-size: .82rem; font-weight: 650; }
+    dd { margin: 0 0 .65rem; overflow-wrap: anywhere; font-weight: 600; }
+    .record-actions { margin: 1rem 0 1.5rem; }
+    a { color: #2457c5; text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid #7aa2ff; outline-offset: 3px; border-radius: .2rem; }
+    .result-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+    .result-list li { min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.15rem; box-shadow: 0 8px 24px rgba(23, 32, 51, .045); }
+    .result-list h3 { margin: 0 0 .5rem; color: #475569; font-size: .95rem; font-weight: 650; }
+    .result-value { font-size: clamp(1.45rem, 4vw, 1.8rem); font-weight: 750; letter-spacing: -.035em; margin: 0; overflow-wrap: anywhere; color: #172033; }
+    .result-date { color: #64748b; font-size: .82rem; margin: .25rem 0 .9rem; }
+    .range-label { color: #64748b; font-size: .78rem; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; margin: .8rem 0 .15rem; }
+    .range-value { color: #475569; font-size: .9rem; margin: 0; }
+    .result-status { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .25rem .65rem; margin: .75rem 0 0; font-size: .82rem; font-weight: 700; }
+    .status-normal { color: #166534; background: #dcfce7; }
+    .status-high { color: #991b1b; background: #fee2e2; }
+    .status-unknown { color: #475569; background: #e2e8f0; }
+    .guidance-note { color: #64748b; font-size: .85rem; margin: 1rem 0 0; }
+    .error { color: #991b1b; background: #fff1f2; border: 1px solid #fecdd3; border-radius: .75rem; padding: .75rem; }
     [hidden] { display: none !important; }
-    @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .25rem; } dd { margin-bottom: .65rem; } }
+    @media (max-width: 600px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .75rem; } .result-list { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>My patient record</h1>
+    <h1>My health record</h1>
+    <p class="page-intro">Your personal health information and recent test results.</p>
     <section id="signed-out">
       <p>Sign in as the patient to see your record from the SMART sandbox.</p>
       <ul>
@@ -36,23 +52,26 @@
     </section>
 
     <section id="record" hidden aria-labelledby="identity-heading">
-      <h2 id="identity-heading">Patient identity</h2>
+      <div class="identity-card">
+      <h2 id="identity-heading">Patient information</h2>
       <dl>
         <dt>Name</dt><dd id="name">Not recorded</dd>
         <dt>Gender</dt><dd id="gender">Not recorded</dd>
         <dt>Birth date</dt><dd id="birth-date">Not recorded</dd>
         <dt>Age</dt><dd id="age">Not recorded</dd>
       </dl>
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      </div>
+      <p class="record-actions"><a href="./" id="sign-out">Sign out</a></p>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Recent results</h2>
         <p id="results-status" role="status">Loading results…</p>
         <ul class="result-list">
           <li><h3>Height</h3><p class="result-value" id="height-value">Loading…</p><p class="result-date" id="height-date"></p></li>
-          <li><h3>Blood pressure</h3><p class="result-value" id="bp-value">Loading…</p><p class="result-date" id="bp-date"></p></li>
-          <li><h3>HDL</h3><p class="result-value" id="hdl-value">Loading…</p><p class="result-date" id="hdl-date"></p></li>
-          <li><h3>LDL</h3><p class="result-value" id="ldl-value">Loading…</p><p class="result-date" id="ldl-date"></p></li>
+          <li><h3>Blood pressure</h3><p class="result-value" id="bp-value">Loading…</p><p class="result-date" id="bp-date"></p><p class="range-label">General adult reference</p><p class="range-value">Systolic below 120 and diastolic below 80 mmHg</p><p class="result-status status-unknown" id="bp-status" aria-live="polite">Not assessed</p></li>
+          <li><h3>HDL cholesterol</h3><p class="result-value" id="hdl-value">Loading…</p><p class="result-date" id="hdl-date"></p><p class="range-label">General adult reference</p><p class="range-value">At least 40 mg/dL (men) or 50 mg/dL (women)</p><p class="result-status status-unknown" id="hdl-status" aria-live="polite">Not assessed</p></li>
+          <li><h3>LDL cholesterol</h3><p class="result-value" id="ldl-value">Loading…</p><p class="result-date" id="ldl-date"></p><p class="range-label">General adult reference</p><p class="range-value">Below 100 mg/dL</p><p class="result-status status-unknown" id="ldl-status" aria-live="polite">Not assessed</p></li>
         </ul>
+        <p class="guidance-note">Reference values are general educational guidance for adults, not a diagnosis or a personalized treatment target. Your clinician may use different goals based on your health and risk factors. Results are assessed only when the reported units can be interpreted.</p>
       </section>
     </section>
     <p id="error" class="error" role="alert" hidden></p>
@@ -104,16 +123,20 @@
           : [];
         if (!observations.length) {
           document.getElementById("results-status").textContent = "This sandbox patient has no matching observations.";
-          ["height", "bp", "hdl", "ldl"].forEach(function (key) {
-            setResult(key, "Not recorded", "");
-          });
+          ["height", "bp", "hdl", "ldl"].forEach(function (key) { setResult(key, "Not recorded", ""); });
+        ["bp", "hdl", "ldl"].forEach(function (key) { setStatus(key, null); });
+          ["bp", "hdl", "ldl"].forEach(function (key) { setStatus(key, null); });
           return;
         }
         document.getElementById("results-status").textContent = "";
         setResult("height", formatQuantity(latestForCode(observations, "8302-2")), dateFor(latestForCode(observations, "8302-2")));
         setBloodPressure(observations);
-        setResult("hdl", formatQuantity(latestForCode(observations, "2085-9")), dateFor(latestForCode(observations, "2085-9")));
-        setResult("ldl", formatQuantity(latestForCode(observations, "13457-7")), dateFor(latestForCode(observations, "13457-7")));
+        var hdl = latestForCode(observations, "2085-9");
+        var ldl = latestForCode(observations, "13457-7");
+        setResult("hdl", formatQuantity(hdl), dateFor(hdl));
+        setResult("ldl", formatQuantity(ldl), dateFor(ldl));
+        setStatus("hdl", assessCholesterol(hdl, "hdl"));
+        setStatus("ldl", assessCholesterol(ldl, "ldl"));
       }).catch(function (error) {
         document.getElementById("results-status").textContent = "Recent results could not be loaded.";
         console.error("Observation loading error:", error);
@@ -143,6 +166,7 @@
           var sysText = systolic ? formatQuantity(systolic) : "Not recorded";
           var diaText = diastolic ? formatQuantity(diastolic) : "Not recorded";
           setResult("bp", sysText + " / " + diaText, dateFor(panel));
+          setStatus("bp", assessBloodPressure(systolic, diastolic));
           return;
         }
       }
@@ -150,8 +174,10 @@
       var diaObs = latestForCode(observations, "8462-4");
       if (sysObs || diaObs) {
         setResult("bp", (sysObs ? formatQuantity(sysObs) : "Not recorded") + " / " + (diaObs ? formatQuantity(diaObs) : "Not recorded"), dateFor(sysObs || diaObs));
+        setStatus("bp", assessBloodPressure(sysObs, diaObs));
       } else {
         setResult("bp", "Not recorded", "");
+        setStatus("bp", null);
       }
     }
 
@@ -173,6 +199,47 @@
         ? numericValue.toFixed(2)
         : String(quantity.value);
       return formattedValue + (quantity.unit ? " " + quantity.unit : "");
+    }
+
+    // Compare blood pressure with the general adult reference only when both values are in mmHg.
+    function assessBloodPressure(systolicResource, diastolicResource) {
+      var systolic = getComparableValue(systolicResource, "mmhg");
+      var diastolic = getComparableValue(diastolicResource, "mmhg");
+      if (systolic === null || diastolic === null) return null;
+      return systolic < 120 && diastolic < 80;
+    }
+
+    // Compare HDL or LDL with general adult guidance, converting mmol/L to mg/dL when needed.
+    function assessCholesterol(observation, kind) {
+      var quantity = observation && observation.valueQuantity;
+      if (!quantity || quantity.value === undefined || quantity.value === null) return null;
+      var unit = String(quantity.code || quantity.unit || "").toLowerCase().replace(/\s/g, "");
+      var value = Number(quantity.value);
+      if (!Number.isFinite(value)) return null;
+      if (unit === "mmol/l" || unit === "mmoll-1") value = value * 38.67;
+      else if (unit !== "mg/dl" && unit !== "mgdl-1") return null;
+      if (kind === "ldl") return value < 100;
+      var gender = document.getElementById("gender").textContent.toLowerCase();
+      var hdlThreshold = gender === "female" ? 50 : gender === "male" ? 40 : null;
+      return hdlThreshold === null ? null : value >= hdlThreshold;
+    }
+
+    // Read a numeric value only when its unit matches the expected unit; this prevents misleading comparisons.
+    function getComparableValue(resource, expectedUnit) {
+      var quantity = resource && (resource.valueQuantity || resource);
+      if (!quantity || quantity.value === undefined || quantity.value === null) return null;
+      var unit = String(quantity.code || quantity.unit || "").toLowerCase().replace(/\s/g, "");
+      var allowed = expectedUnit === "mmhg" ? ["mmhg"] : [];
+      var value = Number(quantity.value);
+      return allowed.indexOf(unit) !== -1 && Number.isFinite(value) ? value : null;
+    }
+
+    // Show a clear status label with both text and color, or explain when a result cannot be assessed.
+    function setStatus(key, isWithinRange) {
+      var node = document.getElementById(key + "-status");
+      if (!node) return;
+      node.className = "result-status " + (isWithinRange === true ? "status-normal" : isWithinRange === false ? "status-high" : "status-unknown");
+      node.textContent = isWithinRange === true ? "✓ Within general range" : isWithinRange === false ? "! Outside general range" : "Not assessed — check units or missing values";
     }
 
     // Update a result row with its formatted value and date text.
