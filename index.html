@@ -158,15 +158,14 @@
     }
 
     // Read systolic and diastolic components from the latest blood-pressure panel, or use separate observations if no panel exists.
+    // Display the two numbers together and show the shared unit only once, for example 86/73 mmHg.
     function setBloodPressure(observations) {
       var panel = latestForCode(observations, "85354-9");
       if (panel && Array.isArray(panel.component)) {
         var systolic = findComponent(panel, "8480-6");
         var diastolic = findComponent(panel, "8462-4");
         if (systolic || diastolic) {
-          var sysText = systolic ? formatQuantity(systolic) : "Not recorded";
-          var diaText = diastolic ? formatQuantity(diastolic) : "Not recorded";
-          setResult("bp", sysText + " / " + diaText, dateFor(panel));
+          setResult("bp", formatBloodPressurePair(systolic, diastolic), dateFor(panel));
           setStatus("bp", assessBloodPressure(systolic, diastolic));
           return;
         }
@@ -174,12 +173,46 @@
       var sysObs = latestForCode(observations, "8480-6");
       var diaObs = latestForCode(observations, "8462-4");
       if (sysObs || diaObs) {
-        setResult("bp", (sysObs ? formatQuantity(sysObs) : "Not recorded") + " / " + (diaObs ? formatQuantity(diaObs) : "Not recorded"), dateFor(sysObs || diaObs));
+        setResult("bp", formatBloodPressurePair(sysObs, diaObs), dateFor(sysObs || diaObs));
         setStatus("bp", assessBloodPressure(sysObs, diaObs));
       } else {
         setResult("bp", "Not recorded", "");
         setStatus("bp", null);
       }
+    }
+
+    // Format blood pressure as systolic/diastolic with one shared unit instead of repeating the unit.
+    function formatBloodPressurePair(systolicResource, diastolicResource) {
+      if (!systolicResource || !diastolicResource) {
+        return (systolicResource ? formatCompactQuantity(systolicResource) : "Not recorded")
+          + "/" + (diastolicResource ? formatCompactQuantity(diastolicResource) : "Not recorded");
+      }
+      var systolic = getQuantity(systolicResource);
+      var diastolic = getQuantity(diastolicResource);
+      if (!systolic || !diastolic) return "Not recorded";
+      var systolicUnit = systolic.unit || systolic.code || "";
+      var diastolicUnit = diastolic.unit || diastolic.code || "";
+      var unit = systolicUnit || diastolicUnit;
+      return formatCompactNumber(systolic.value) + "/" + formatCompactNumber(diastolic.value)
+        + (unit ? " " + unit : "");
+    }
+
+    // Get the valueQuantity from an Observation or a blood-pressure panel component.
+    function getQuantity(resource) {
+      return resource && (resource.valueQuantity || resource);
+    }
+
+    // Format a blood-pressure number to at most two decimal places without unnecessary trailing zeroes.
+    function formatCompactNumber(value) {
+      var number = Number(value);
+      return Number.isFinite(number) ? String(Number(number.toFixed(2))) : String(value);
+    }
+
+    // Format one blood-pressure component with its unit when the paired component is unavailable.
+    function formatCompactQuantity(resource) {
+      var quantity = getQuantity(resource);
+      if (!quantity || quantity.value === undefined || quantity.value === null) return "Not recorded";
+      return formatCompactNumber(quantity.value) + (quantity.unit ? " " + quantity.unit : "");
     }
 
     // Find the requested coded component in a blood-pressure panel and return its Quantity value.
