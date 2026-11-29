@@ -68,7 +68,7 @@
       document.getElementById("record").hidden = false;
       document.getElementById("name").textContent = formatName(patient);
       document.getElementById("gender").textContent = patient.gender || "Not recorded";
-      document.getElementById("birth-date").textContent = patient.birthDate || "Not recorded";
+     document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
       document.getElementById("age").textContent = formatAge(patient.birthDate);
     }
 
@@ -98,10 +98,11 @@
       if (!birthDate) {
         return "Not recorded";
       }
-      var parts = birthDate.split("-");
-      var month = Number(parts[0]);
-      var day = Number(parts[1] || 1) - 1;
-      var year = Number(parts[2] || 1);
+  var parts = birthDate.split("-");
+  var year = parts[0];
+  var month = parts[1];
+  var day = parts[2];
+  return month + "-" + day + "-" + year;
       var today = new Date();
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
