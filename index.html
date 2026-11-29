@@ -216,7 +216,7 @@
       var year = Number(parts[0]), month = Number(parts[1]) - 1, day = Number(parts[2]);
       var today = new Date(), age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age--;
-      if (parts.length < 3 || !month || !day || !Number.isFinite(year)) return "Not recorded";
+      if (parts.length < 3 || month < 0 || month > 11 || !day || day < 1 || day > 31 || !Number.isFinite(year)) return "Not recorded";
       return age + " years";
     }
 
