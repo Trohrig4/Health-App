@@ -94,22 +94,34 @@
       return (given + " " + family).trim() || "Name not recorded";
     }
 
-    function formatAge(birthDate) {
-      if (!birthDate) {
-        return "Not recorded";
-      }
+   function formatAge(birthDate) {
+  if (!birthDate) {
+    return "Not recorded";
+  }
+    var parts = birthDate.split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1]) - 1;
+    var day = Number(parts[2]);
+    var today = new Date();
+    var age = today.getFullYear() - year;
+  if (
+    today.getMonth() < month ||
+    (today.getMonth() === month && today.getDate() < day)
+  ) {
+    age--;
+  }
+  return age + " years";
+}
+    function formatBirthDate(birthDate) {
+  if (!birthDate) {
+    return "Not recorded";
+  }
   var parts = birthDate.split("-");
   var year = parts[0];
   var month = parts[1];
   var day = parts[2];
   return month + "-" + day + "-" + year;
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
-        age -= 1;
-      }
-      return age + " years";
-    }
+}
   </script>
 </body>
 </html>
