@@ -142,6 +142,7 @@
         console.error("Observation loading error:", error);
         showError("We could not load recent results. Your patient identity is still shown.");
         ["height", "bp", "hdl", "ldl"].forEach(function (key) { setResult(key, "Not recorded", ""); });
+        ["bp", "hdl", "ldl"].forEach(function (key) { setStatus(key, null); });
       });
     }
 
@@ -229,7 +230,7 @@
       var quantity = resource && (resource.valueQuantity || resource);
       if (!quantity || quantity.value === undefined || quantity.value === null) return null;
       var unit = String(quantity.code || quantity.unit || "").toLowerCase().replace(/\s/g, "");
-      var allowed = expectedUnit === "mmhg" ? ["mmhg"] : [];
+      var allowed = expectedUnit === "mmhg" ? ["mmhg", "mm[hg]"] : [];
       var value = Number(quantity.value);
       return allowed.indexOf(unit) !== -1 && Number.isFinite(value) ? value : null;
     }
