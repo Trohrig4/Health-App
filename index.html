@@ -71,7 +71,8 @@
       })
       .catch(function (error) {
         if (cameBackFromAuth) {
-          showError("Sign-in or patient-record loading failed. " + (error && error.message ? error.message : String(error)));
+          console.error("SMART sign-in or patient loading error:", error);
+          showError("Sign-in or patient-record loading failed. Please try signing in again.");
         }
       });
 
@@ -115,7 +116,8 @@
         setResult("ldl", formatQuantity(latestForCode(observations, "13457-7")), dateFor(latestForCode(observations, "13457-7")));
       }).catch(function (error) {
         document.getElementById("results-status").textContent = "Recent results could not be loaded.";
-        showError("We could not load recent results. Your patient identity is still shown. " + (error && error.message ? error.message : ""));
+        console.error("Observation loading error:", error);
+        showError("We could not load recent results. Your patient identity is still shown.");
         ["height", "bp", "hdl", "ldl"].forEach(function (key) { setResult(key, "Not recorded", ""); });
       });
     }
@@ -123,10 +125,9 @@
     // Find the most recent resource matching a LOINC code, using effectiveDateTime or issued for sorting.
     function latestForCode(observations, code) {
       var matches = observations.filter(function (obs) {
-        return (obs.code && Array.isArray(obs.code.coding) && obs.code.coding.some(function (coding) { return coding.code === code; }))
-          || (Array.isArray(obs.component) && obs.component.some(function (component) {
-            return component.code && Array.isArray(component.code.coding) && component.code.coding.some(function (coding) { return coding.code === code; });
-          }));
+        // Match only the resource's own code; panel components are handled separately.
+        return obs.code && Array.isArray(obs.code.coding)
+          && obs.code.coding.some(function (coding) { return coding.code === code; });
       });
       matches.sort(function (a, b) { return resultDate(b).localeCompare(resultDate(a)); });
       return matches[0] || null;
@@ -179,7 +180,7 @@
     // Choose the effective date first, then issued, and format it for display.
     function resultDate(observation) {
       if (!observation) return "";
-      return observation.effectiveDateTime || observation.issued || "";
+      return observation.effectiveDateTime || observation.effectiveInstant || (observation.effectivePeriod && (observation.effectivePeriod.start || observation.effectivePeriod.end)) || (observation.effectiveTiming && Array.isArray(observation.effectiveTiming.event) && observation.effectiveTiming.event[0]) || observation.issued || "";
     }
 
     // Convert a result timestamp to a readable date, while safely handling missing dates.
@@ -215,6 +216,7 @@
       var year = Number(parts[0]), month = Number(parts[1]) - 1, day = Number(parts[2]);
       var today = new Date(), age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age--;
+      if (parts.length < 3 || !month || !day || !Number.isFinite(year)) return "Not recorded";
       return age + " years";
     }
 
@@ -222,7 +224,10 @@
     function formatBirthDate(birthDate) {
       if (!birthDate) return "Not recorded";
       var parts = birthDate.split("-");
-      return parts[1] + "-" + parts[2] + "-" + parts[0];
+      if (parts.length === 1) return parts[0];
+      if (parts.length === 2) return parts[1] + "-" + parts[0];
+      if (parts.length >= 3) return parts[1] + "-" + parts[2] + "-" + parts[0];
+      return "Not recorded";
     }
   </script>
 </body>
