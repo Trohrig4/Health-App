@@ -99,9 +99,9 @@
         return "Not recorded";
       }
       var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
+      var month = Number(parts[0]);
+      var day = Number(parts[1] || 1) - 1;
+      var year = Number(parts[2] || 1);
       var today = new Date();
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
