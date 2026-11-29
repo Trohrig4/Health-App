@@ -168,7 +168,11 @@
       if (!resource) return "Not recorded";
       var quantity = resource.valueQuantity || resource;
       if (quantity.value === undefined || quantity.value === null) return "Not recorded";
-      return String(quantity.value) + (quantity.unit ? " " + quantity.unit : "");
+      var numericValue = Number(quantity.value);
+      var formattedValue = Number.isFinite(numericValue)
+        ? numericValue.toFixed(2)
+        : String(quantity.value);
+      return formattedValue + (quantity.unit ? " " + quantity.unit : "");
     }
 
     // Update a result row with its formatted value and date text.
