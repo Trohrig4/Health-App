@@ -15,10 +15,17 @@
     section { margin-block: 1.5rem; }
     #signed-out, #record > section, .identity-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); box-shadow: 0 8px 24px rgba(23, 32, 51, .045); }
     .page-intro { color: #64748b; margin: 0 0 1.5rem; }
-    .identity-card { margin-top: 1.5rem; }
-    dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem 1rem; margin: 0; }
-    dt { color: #64748b; font-size: .82rem; font-weight: 650; }
-    dd { margin: 0 0 .65rem; overflow-wrap: anywhere; font-weight: 600; }
+    .welcome-heading { margin: 1.5rem 0 .35rem; font-size: clamp(1.45rem, 3vw, 1.9rem); letter-spacing: -.035em; }
+    .welcome-copy { color: #64748b; margin: 0 0 1rem; }
+    .identity-card { margin: 1.25rem 0 1rem; }
+    .profile-top { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
+    .profile-avatar { width: 3.25rem; height: 3.25rem; flex: 0 0 3.25rem; display: grid; place-items: center; border-radius: 50%; background: #e8effb; color: #315d91; font-size: 1.05rem; font-weight: 750; }
+    .profile-name { min-width: 0; margin: 0; font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
+    .profile-label { color: #64748b; font-size: .82rem; margin: .2rem 0 0; }
+    .connection-status { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .78rem; font-weight: 700; }
+    .profile-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem 1rem; padding-top: 1rem; border-top: 1px solid #e8edf4; }
+    .profile-detail-label { color: #64748b; display: block; font-size: .8rem; font-weight: 600; margin-bottom: .2rem; }
+    .profile-detail-value { display: block; font-weight: 650; overflow-wrap: anywhere; }
     .record-actions { margin: 1rem 0 1.5rem; }
     a { color: #2457c5; text-underline-offset: .18em; }
     a:focus-visible { outline: 3px solid #7aa2ff; outline-offset: 3px; border-radius: .2rem; }
@@ -36,7 +43,7 @@
     .guidance-note { color: #64748b; font-size: .85rem; margin: 1rem 0 0; }
     .error { color: #991b1b; background: #fff1f2; border: 1px solid #fecdd3; border-radius: .75rem; padding: .75rem; }
     [hidden] { display: none !important; }
-    @media (max-width: 600px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .75rem; } .result-list { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .profile-details { grid-template-columns: repeat(2, minmax(0, 1fr)); } .connection-status { font-size: .72rem; padding: .25rem .5rem; } .result-list { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -51,15 +58,23 @@
       </ul>
     </section>
 
-    <section id="record" hidden aria-labelledby="identity-heading">
-      <div class="identity-card">
-      <h2 id="identity-heading">Patient information</h2>
-      <dl>
-        <dt>Name</dt><dd id="name">Not recorded</dd>
-        <dt>Gender</dt><dd id="gender">Not recorded</dd>
-        <dt>Birth date</dt><dd id="birth-date">Not recorded</dd>
-        <dt>Age</dt><dd id="age">Not recorded</dd>
-      </dl>
+    <section id="record" hidden aria-labelledby="welcome-heading">
+      <h2 class="welcome-heading" id="welcome-heading">Welcome back</h2>
+      <p class="welcome-copy">Here's an overview of your health record.</p>
+      <div class="identity-card" aria-labelledby="identity-heading">
+        <div class="profile-top">
+          <div class="profile-avatar" id="patient-avatar" aria-hidden="true">--</div>
+          <div style="min-width: 0;">
+            <h2 class="profile-name" id="identity-heading">Patient profile</h2>
+            <p class="profile-label">Patient information</p>
+          </div>
+          <span class="connection-status"><span aria-hidden="true">✓</span> Connected</span>
+        </div>
+        <div class="profile-details">
+          <div><span class="profile-detail-label">Date of birth</span><span class="profile-detail-value" id="birth-date">Not recorded</span></div>
+          <div><span class="profile-detail-label">Age</span><span class="profile-detail-value" id="age">Not recorded</span></div>
+          <div><span class="profile-detail-label">Gender</span><span class="profile-detail-value" id="gender">Not recorded</span></div>
+        </div>
       </div>
       <p class="record-actions"><a href="./" id="sign-out">Sign out</a></p>
       <section aria-labelledby="results-heading">
@@ -106,7 +121,9 @@
     function showPatient(patient) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
-      document.getElementById("name").textContent = formatName(patient);
+      var patientName = formatName(patient);
+      document.getElementById("identity-heading").textContent = patientName;
+      document.getElementById("patient-avatar").textContent = getInitials(patientName);
       document.getElementById("gender").textContent = patient.gender || "Not recorded";
       document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
       document.getElementById("age").textContent = formatAge(patient.birthDate);
@@ -312,6 +329,15 @@
       var given = Array.isArray(name.given) ? name.given.join(" ") : "";
       var family = name.family || "";
       return (given + " " + family).trim() || "Name not recorded";
+    }
+
+    // Create short initials for the profile avatar from the patient's displayed name.
+    function getInitials(name) {
+      var words = String(name || "").trim().split(/\\s+/).filter(Boolean);
+      if (!words.length) return "--";
+      return words.length === 1
+        ? words[0].slice(0, 2).toUpperCase()
+        : (words[0][0] + words[words.length - 1][0]).toUpperCase();
     }
 
     // Calculate the age from the birth date, accounting for whether this year's birthday has passed.
