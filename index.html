@@ -27,6 +27,9 @@
     .profile-detail-label { color: #64748b; display: block; font-size: .8rem; font-weight: 600; margin-bottom: .2rem; }
     .profile-detail-value { display: block; font-weight: 650; overflow-wrap: anywhere; }
     .record-actions { margin: 1rem 0 1.5rem; }
+    .signout-float { position: fixed; top: 1rem; right: max(1rem, calc((100vw - 58rem) / 2)); z-index: 20; display: inline-flex; align-items: center; gap: .4rem; padding: .6rem .95rem; border: 1px solid #dbe3ef; border-radius: 999px; background: rgba(255, 255, 255, .96); box-shadow: 0 6px 20px rgba(23, 32, 51, .14); color: #334155; font-size: .88rem; font-weight: 700; text-decoration: none; }
+    .signout-float:hover { background: #f8fafc; border-color: #b8c7dc; }
+    .signout-float:focus-visible { outline: 3px solid #7aa2ff; outline-offset: 3px; }
     a { color: #2457c5; text-underline-offset: .18em; }
     a:focus-visible { outline: 3px solid #7aa2ff; outline-offset: 3px; border-radius: .2rem; }
     .result-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
@@ -76,7 +79,7 @@
           <div><span class="profile-detail-label">Gender</span><span class="profile-detail-value" id="gender">Not recorded</span></div>
         </div>
       </div>
-      <p class="record-actions"><a href="./" id="sign-out">Sign out</a></p>
+      <a class="signout-float" href="./" id="sign-out" aria-label="Sign out of your patient record">Sign out <span aria-hidden="true">↗</span></a>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Recent results</h2>
         <p id="results-status" role="status">Loading results…</p>
