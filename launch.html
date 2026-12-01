@@ -3,58 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f6fb">
   <title>Sign in | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <style>
-    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f3f6fb; color: #172033; }
-    * { box-sizing: border-box; }
-    body { min-height: 100vh; margin: 0; padding: 1.25rem; display: grid; place-items: center; background: radial-gradient(ellipse at top, #e8effb 0, #f3f6fb 48rem); }
-    main { width: min(100%, 29rem); }
-    .brand { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.2rem .25rem; color: #24344f; font-weight: 750; letter-spacing: -.02em; }
-    .brand-mark { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: .8rem; background: #2457c5; color: #fff; font-size: 1.25rem; }
-    .signin-card { padding: clamp(1.5rem, 5vw, 2.25rem); background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; box-shadow: 0 16px 45px rgba(23, 32, 51, .09); }
-    .eyebrow { margin: 0 0 .65rem; color: #315d91; font-size: .78rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-    h1 { margin: 0; color: #172033; font-size: clamp(1.8rem, 6vw, 2.25rem); letter-spacing: -.045em; line-height: 1.15; }
-    .intro { margin: .85rem 0 1.5rem; color: #64748b; line-height: 1.65; }
-    .secure-note { display: flex; gap: .8rem; align-items: flex-start; margin: 0 0 1.5rem; padding: 1rem; border: 1px solid #e5ebf4; border-radius: .9rem; background: #f8fafd; }
-    .secure-icon { flex: 0 0 auto; color: #315d91; font-size: 1.15rem; line-height: 1.5; }
-    .secure-note strong { display: block; margin-bottom: .15rem; color: #26364f; font-size: .9rem; }
-    .secure-note p { margin: 0; color: #64748b; font-size: .84rem; line-height: 1.5; }
-    button { width: 100%; min-height: 3.15rem; border: 0; border-radius: .8rem; padding: .8rem 1rem; background: #2457c5; color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease; }
-    button:hover:not(:disabled) { background: #1d469f; }
-    button:active:not(:disabled) { transform: translateY(1px); }
-    button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 3px; }
-    button:disabled { cursor: wait; opacity: .75; }
-    .helper { margin: .9rem 0 0; color: #718096; font-size: .78rem; text-align: center; }
-    .error { margin: 1rem 0 0; padding: .8rem; border: 1px solid #fecdd3; border-radius: .7rem; background: #fff1f2; color: #991b1b; font-size: .88rem; }
-    [hidden] { display: none !important; }
-    .footer { margin: 1rem 0 0; color: #8290a4; font-size: .75rem; text-align: center; }
-    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
-  </style>
 </head>
 <body>
   <main>
-    <div class="brand"><span class="brand-mark" aria-hidden="true">+</span><span>My Health Record</span></div>
-    <section class="signin-card" aria-labelledby="signin-heading">
-      <p class="eyebrow">Patient portal</p>
-      <h1 id="signin-heading">Welcome</h1>
-      <p class="intro">Sign in to securely view your health information and recent test results.</p>
-      <div class="secure-note">
-        <span class="secure-icon" aria-hidden="true">▣</span>
-        <div>
-          <strong>Secure sign-in</strong>
-          <p>You'll continue to the SMART Health IT sandbox to sign in as the patient. After sign-in, you'll return to your health record.</p>
-        </div>
-      </div>
-      <button type="button" id="sign-in">Continue to sign in <span aria-hidden="true">→</span></button>
-      <p class="helper">This demonstration uses a test patient environment.</p>
-      <p id="error" class="error" role="alert" hidden></p>
-    </section>
-    <p class="footer">Your health record · SMART on FHIR demonstration</p>
+    <h1>Starting patient sign-in…</h1>
+    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
+    <p id="error"></p>
   </main>
   <script>
     // Patient standalone against the SMART Health IT R4 sandbox.
+    // The sandbox reads the "/sim/..." segment and shows a patient login
+    // because the launch type is patient-standalone (the 3 below).
+    // A different iss on the query string wins, so the SMART Launcher can
+    // still start this same page.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
@@ -66,26 +29,20 @@
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
-    // Start SMART sign-in only after the patient selects the button.
-    document.getElementById("sign-in").addEventListener("click", function () {
-      var button = this;
-      var errorNode = document.getElementById("error");
-      button.disabled = true;
-      button.textContent = "Connecting securely…";
-      errorNode.hidden = true;
-
-      FHIR.oauth2.authorize({
-        clientId: "my_web_app",
-        scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/Condition.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Immunization.read",
-        redirectUri: "index.html",
-        iss: sandboxIss
-      }).catch(function (error) {
-        button.disabled = false;
-        button.textContent = "Try signing in again";
-        errorNode.textContent = "We couldn't start sign-in. Please try again. "
-          + (error && error.message ? error.message : "");
-        errorNode.hidden = false;
-      });
+    // authorize() redirects the browser. Code after it does not run
+    // unless the sandbox cannot be reached.
+    FHIR.oauth2.authorize({
+      // Public client. The sandbox does not require a registered secret.
+      clientId: "my_web_app",
+      // launch/patient asks the sandbox to pick the patient during sign-in.
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
+      // Must be this app's index.html. fhir-client turns the relative URL
+      // into the full GitHub Pages URL before sending it.
+      redirectUri: "index.html",
+      iss: sandboxIss
+    }).catch(function (error) {
+      document.querySelector("h1").textContent = "Could not start sign-in";
+      document.getElementById("error").textContent = error.message || String(error);
     });
   </script>
 </body>
