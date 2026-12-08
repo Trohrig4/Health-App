@@ -28,12 +28,14 @@
     .section-card { margin-top:1rem; overflow:hidden; }
     .section-heading { padding:1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:.6rem; }
     .section-content { padding:1rem 1.25rem; }
-    .record-list { margin:0; padding-left:1.2rem; }
-    .record-list li { padding:.5rem 0; }
-    .record-row { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+    .record-list { list-style:none; margin:0; padding:0; }
+    .record-list li { padding:.75rem 0; }
+    .record-list li + li { border-top:1px solid #edf1f4; }
+    .record-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(9.5rem,auto); align-items:center; column-gap:1.5rem; }
     .record-row-main { min-width:0; }
-    .record-date { flex:0 0 auto; color:var(--muted); font-size:.9rem; text-align:right; }
-    @media (max-width:520px) { .record-row { align-items:flex-start; flex-direction:column; gap:.1rem; } .record-date { text-align:left; } }
+    .record-detail { display:block; margin-top:.12rem; color:var(--muted); font-size:.85rem; }
+    .record-date { min-width:9.5rem; color:var(--muted); font-size:.88rem; text-align:right; }
+    @media (max-width:520px) { .record-row { grid-template-columns:minmax(0,1fr) auto; column-gap:.75rem; } .record-date { min-width:0; font-size:.8rem; } }
     .muted { color:var(--muted); }
     details.section-card { margin-top:.75rem; }
     details.section-card > summary { list-style:none; cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; font-weight:650; }
@@ -176,6 +178,12 @@
           var main = document.createElement("span");
           main.className = "record-row-main";
           main.textContent = content.name || "Unnamed";
+          if (content.detail) {
+            var detail = document.createElement("span");
+            detail.className = "record-detail";
+            detail.textContent = content.detail;
+            main.appendChild(detail);
+          }
           var date = document.createElement("span");
           date.className = "record-date";
           date.textContent = (content.dateLabel || "Date") + ": " + (content.date || "Date not recorded");
@@ -317,13 +325,16 @@
     }
 
     function medicationLine(resource) {
-      var name = medicationName(resource);
-      var prescribed = formatRecordDate(resource.authoredOn);
       var validity = resource.dispenseRequest && resource.dispenseRequest.validityPeriod;
-      var dates = ["Date prescribed: " + prescribed];
-      if (validity && validity.start) dates.push("Start date: " + formatRecordDate(validity.start));
-      if (validity && validity.end) dates.push("End date: " + formatRecordDate(validity.end));
-      return name + " — " + dates.join(" · ");
+      var details = [];
+      if (validity && validity.start) details.push("Start: " + formatRecordDate(validity.start));
+      if (validity && validity.end) details.push("End: " + formatRecordDate(validity.end));
+      return {
+        name: medicationName(resource),
+        detail: details.join(" · "),
+        dateLabel: "Date prescribed",
+        date: formatRecordDate(resource.authoredOn)
+      };
     }
 
     function datedLine(name, label, value) {
