@@ -153,11 +153,27 @@
         patient.birthDate || "Birth date not recorded",
         formatAge(patient.birthDate)
       ].join(" · ");
-      fillList("problems", data.problems, function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
-      fillList("allergies", data.allergies, function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
-      fillList("medications", data.medications, medicationLine);
-      fillList("immunizations", data.immunizations, function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); });
-      fillList("results", data.results, resultLine);
+      fillList("problems", sortByMostRecent(data.problems, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
+      fillList("allergies", sortByMostRecent(data.allergies, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
+      fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine);
+      fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); });
+      fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine);
+    }
+
+    // Sort newest first; records without a usable date stay at the bottom.
+    function sortByMostRecent(items, getDate) {
+      return items.map(function (item, index) {
+        var rawDate = getDate(item);
+        var timestamp = rawDate ? Date.parse(rawDate) : NaN;
+        return { item: item, index: index, timestamp: timestamp };
+      }).sort(function (a, b) {
+        var aHasDate = Number.isFinite(a.timestamp);
+        var bHasDate = Number.isFinite(b.timestamp);
+        if (aHasDate && bHasDate) return b.timestamp - a.timestamp || a.index - b.index;
+        if (aHasDate) return -1;
+        if (bHasDate) return 1;
+        return a.index - b.index;
+      }).map(function (entry) { return entry.item; });
     }
 
     function fillList(id, items, label) {
@@ -361,7 +377,9 @@
       var quantity = resource.valueQuantity;
       var value = name;
       if (quantity && quantity.value != null) {
-        value += ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+        var numericValue = Number(quantity.value);
+        var displayValue = Number.isFinite(numericValue) ? numericValue.toFixed(2) : quantity.value;
+        value += ": " + displayValue + (quantity.unit ? " " + quantity.unit : "");
       } else if (resource.valueString) {
         value += ": " + resource.valueString;
       }
