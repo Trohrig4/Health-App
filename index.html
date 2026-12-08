@@ -7,56 +7,78 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    :root { color-scheme:light; --ink:#183247; --muted:#607487; --line:#dce5ec; --brand:#174c70; --brand-dark:#123b57; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6f8; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.5; }
+    .topbar { background:var(--brand-dark); color:#fff; padding:1rem max(1.25rem,calc((100% - 1100px)/2)); display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .brand { display:flex; align-items:center; gap:.7rem; font-weight:700; }
+    .brand-mark { width:2rem; height:2rem; display:grid; place-items:center; border:1px solid #ffffff70; border-radius:.65rem; }
+    .workspace-label { color:#d5e2eb; font-size:.85rem; }
+    main { max-width:1100px; margin:2rem auto; padding:0 1.25rem 3rem; }
+    .toolbar { display:flex; justify-content:flex-end; margin-bottom:1.25rem; }
+    button,.button { font:inherit; }
+    .primary-button { display:inline-flex; align-items:center; gap:.55rem; background:var(--brand); color:#fff; border:0; border-radius:.65rem; padding:.75rem 1rem; text-decoration:none; font-weight:650; cursor:pointer; }
+    .primary-button:hover { background:#103d5d; }
+    .patient-card,.section-card { background:#fff; border:1px solid var(--line); border-radius:.9rem; box-shadow:0 2px 8px #18324708; }
+    .patient-card { padding:1.5rem; }
+    .eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:.09em; font-size:.72rem; font-weight:700; margin:0 0 .35rem; }
+    h1 { font-size:1.7rem; line-height:1.2; margin:.1rem 0 1.2rem; }
+    h2 { font-size:1.05rem; margin:0; }
+    .demographics { color:var(--muted); margin:0; }
+    .section-card { margin-top:1rem; overflow:hidden; }
+    .section-heading { padding:1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:.6rem; }
+    .section-content { padding:1rem 1.25rem; }
+    .record-list { margin:0; padding-left:1.2rem; }
+    .record-list li { padding:.22rem 0; }
+    .muted { color:var(--muted); }
+    details.section-card { margin-top:.75rem; }
+    details.section-card > summary { list-style:none; cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; font-weight:650; }
+    details.section-card > summary::-webkit-details-marker { display:none; }
+    details.section-card > summary:after { content:"＋"; color:var(--brand); font-size:1.2rem; font-weight:400; }
+    details.section-card[open] > summary:after { content:"−"; }
+    details.section-card[open] > summary { border-bottom:1px solid var(--line); }
+    .summary-label { display:flex; align-items:center; gap:.7rem; }
+    .section-icon { width:2rem; height:2rem; display:grid; place-items:center; border-radius:.6rem; background:#edf4f8; color:var(--brand); }
+    .share-actions { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+    textarea { width:100%; min-height:6rem; margin-top:.75rem; padding:.7rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
+    #qr { display:none; margin-top:.75rem; }
+    .error { color:#a32626; background:#fff0f0; border:1px solid #f0cccc; border-radius:.6rem; padding:.8rem 1rem; }
+    .signout { display:inline-block; margin-top:1.25rem; color:var(--brand); font-weight:600; }
+    @media (max-width:650px) { .topbar { padding:1rem; } main { margin:1.2rem auto; padding:0 .85rem 2rem; } .patient-card { padding:1.1rem; } h1 { font-size:1.45rem; } .toolbar .primary-button { width:100%; justify-content:center; } }
   </style>
 </head>
 <body>
+  <header class="topbar"><div class="brand"><span class="brand-mark">✚</span><span>Provider Portal</span></div><span class="workspace-label">Provider Workspace</span></header>
   <main>
-    <h1>My summary</h1>
-
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+    <section id="signed-out" class="patient-card">
+      <p class="eyebrow">Provider workspace</p><h1>Patient record</h1>
+      <p class="muted">Sign in through the SMART sandbox to open a patient record.</p>
+      <a class="primary-button" href="./launch.html">Sign in</a>
+      <p class="muted"><a href="./health.html">Health check</a></p>
     </section>
-
     <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+      <div class="toolbar"><a class="primary-button" href="./launch.html">＋ Select New Patient</a></div>
+      <section class="patient-card" aria-labelledby="patient-name">
+        <p class="eyebrow">Current patient</p><h1 id="patient-name">Patient record</h1>
+        <h2>Patient Information</h2><p id="identity" class="demographics"></p>
       </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <section class="section-card" aria-labelledby="allergies-heading">
+        <div class="section-heading"><span class="section-icon" aria-hidden="true">⚠</span><h2 id="allergies-heading">Allergies</h2></div>
+        <div class="section-content"><ul id="allergies" class="record-list"></ul></div>
+      </section>
+      <p class="eyebrow" style="margin:1.5rem 0 .65rem">Clinical Records</p>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Problems</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>Medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>Immunizations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Labs &amp; Observations</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Sharing Controls</span></summary>
+        <div class="section-content"><p class="muted">Create an encrypted SMART Health Link for this patient's summary.</p>
+          <div class="share-actions"><button id="share" class="primary-button" type="button">Create health link</button><span id="share-status" class="muted"></span></div>
+          <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
+        </div>
+      </details>
+      <a href="./" id="sign-out" class="signout">Sign out</a>
     </section>
-
     <p id="error" class="error" hidden></p>
   </main>
   <script>
@@ -119,10 +141,10 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
+      document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
+        patient.gender || "Gender not recorded",
+        patient.birthDate || "Birth date not recorded",
         formatAge(patient.birthDate)
       ].join(" · ");
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
