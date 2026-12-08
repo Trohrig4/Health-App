@@ -147,10 +147,10 @@
         patient.birthDate || "Birth date not recorded",
         formatAge(patient.birthDate)
       ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
+      fillList("problems", data.problems, function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
+      fillList("allergies", data.allergies, function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
+      fillList("medications", data.medications, medicationLine);
+      fillList("immunizations", data.immunizations, function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); });
       fillList("results", data.results, resultLine);
     }
 
@@ -297,14 +297,46 @@
         || "Medication";
     }
 
+    function medicationLine(resource) {
+      var name = medicationName(resource);
+      var prescribed = formatRecordDate(resource.authoredOn);
+      var validity = resource.dispenseRequest && resource.dispenseRequest.validityPeriod;
+      var dates = ["Date prescribed: " + prescribed];
+      if (validity && validity.start) dates.push("Start date: " + formatRecordDate(validity.start));
+      if (validity && validity.end) dates.push("End date: " + formatRecordDate(validity.end));
+      return name + " — " + dates.join(" · ");
+    }
+
+    function datedLine(name, label, value) {
+      return (name || "Unnamed") + " — " + label + ": " + formatRecordDate(value);
+    }
+
+    function formatRecordDate(value) {
+      if (!value) return "Date not recorded";
+      // FHIR date values have no time zone; parse them as calendar dates to avoid shifting a day.
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+        var parts = value.split("-");
+        return parts[1] + "/" + parts[2] + "/" + parts[0];
+      }
+      var date = new Date(value);
+      if (isNaN(date.getTime())) return value;
+      var options = value.indexOf("T") >= 0
+        ? { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
+        : { year: "numeric", month: "short", day: "numeric" };
+      return date.toLocaleString(undefined, options);
+    }
+
     function resultLine(resource) {
       var name = codeText(resource.code) || "Result";
       var quantity = resource.valueQuantity;
+      var value = name;
       if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+        value += ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+      } else if (resource.valueString) {
+        value += ": " + resource.valueString;
       }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
+      var taken = resource.effectiveDateTime || (resource.effectivePeriod && resource.effectivePeriod.start) || resource.issued;
+      return datedLine(value, "Date taken", taken);
     }
 
     function formatName(patient) {
