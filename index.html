@@ -29,7 +29,11 @@
     .section-heading { padding:1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:.6rem; }
     .section-content { padding:1rem 1.25rem; }
     .record-list { margin:0; padding-left:1.2rem; }
-    .record-list li { padding:.22rem 0; }
+    .record-list li { padding:.5rem 0; }
+    .record-row { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+    .record-row-main { min-width:0; }
+    .record-date { flex:0 0 auto; color:var(--muted); font-size:.9rem; text-align:right; }
+    @media (max-width:520px) { .record-row { align-items:flex-start; flex-direction:column; gap:.1rem; } .record-date { text-align:left; } }
     .muted { color:var(--muted); }
     details.section-card { margin-top:.75rem; }
     details.section-card > summary { list-style:none; cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; font-weight:650; }
@@ -165,7 +169,22 @@
       }
       items.forEach(function (item) {
         var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
+        var content = label(item);
+        if (content && typeof content === "object") {
+          var row = document.createElement("div");
+          row.className = "record-row";
+          var main = document.createElement("span");
+          main.className = "record-row-main";
+          main.textContent = content.name || "Unnamed";
+          var date = document.createElement("span");
+          date.className = "record-date";
+          date.textContent = (content.dateLabel || "Date") + ": " + (content.date || "Date not recorded");
+          row.appendChild(main);
+          row.appendChild(date);
+          li.appendChild(row);
+        } else {
+          li.textContent = content || "Unnamed";
+        }
         list.appendChild(li);
       });
     }
@@ -308,7 +327,7 @@
     }
 
     function datedLine(name, label, value) {
-      return (name || "Unnamed") + " — " + label + ": " + formatRecordDate(value);
+      return { name: name || "Unnamed", dateLabel: label, date: formatRecordDate(value) };
     }
 
     function formatRecordDate(value) {
