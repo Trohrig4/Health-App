@@ -224,6 +224,14 @@
         if (cameBackFromAuth) showError(error);
       });
 
+    // Open expandable sections when a navigation link points to them.
+    document.querySelectorAll(".patient-nav a[href^='#']").forEach(function (link) {
+      link.addEventListener("click", function () {
+        var target = document.getElementById(link.getAttribute("href").slice(1));
+        if (target && target.tagName === "DETAILS") target.open = true;
+      });
+    });
+
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
