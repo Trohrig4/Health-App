@@ -54,18 +54,18 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">✚</span><span>Provider Portal</span></div><span class="workspace-label">Provider Workspace</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-mark">✚</span><span>My Health Portal</span></div><span class="workspace-label">Your health information</span></header>
   <main>
     <section id="signed-out" class="patient-card">
-      <p class="eyebrow">Provider workspace</p><h1>Patient record</h1>
-      <p class="muted">Sign in through the SMART sandbox to open a patient record.</p>
+      <p class="eyebrow">Your personal health record</p><h1>My health summary</h1>
+      <p class="muted">Sign in securely to view health information from your electronic health record.</p>
       <a class="primary-button" href="./launch.html">Sign in</a>
       <p class="muted"><a href="./health.html">Health check</a></p>
     </section>
     <section id="record" hidden>
-      <div class="toolbar"><a class="primary-button" href="./launch.html">＋ Select New Patient</a></div>
+      <div class="toolbar"><a class="primary-button" href="./launch.html">↻ Restart sign-in</a></div>
       <section class="patient-card" aria-labelledby="patient-name">
-        <p class="eyebrow">Current patient</p><h1 id="patient-name">Patient record</h1>
+        <p class="eyebrow">Your health record</p><h1 id="patient-name">My health summary</h1>
         <h2>Patient Information</h2><p id="identity" class="demographics"></p>
       </section>
       <section class="section-card" aria-labelledby="allergies-heading">
@@ -77,9 +77,9 @@
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>Medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>Immunizations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Labs &amp; Observations</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Sharing Controls</span></summary>
-        <div class="section-content"><p class="muted">Create an encrypted SMART Health Link for this patient's summary.</p>
-          <div class="share-actions"><button id="share" class="primary-button" type="button">Create health link</button><span id="share-status" class="muted"></span></div>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
+        <div class="section-content"><p>Share a copy of your health summary with a healthcare professional using a secure SMART Health Link or QR code.</p><p class="muted">The summary includes your patient information, problems, allergies, medications, immunizations, and available lab results and observations. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+          <div class="share-actions"><button id="share" class="primary-button" type="button">Create my health sharing link</button><span id="share-status" class="muted"></span></div>
           <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
         </div>
       </details>
@@ -257,7 +257,7 @@
       box.hidden = false;
       box.value = viewer;
       await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
+      status.textContent = "Your encrypted summary link and QR code are ready. Share them with a trusted recipient.";
     }
 
     function drawQr(text) {
