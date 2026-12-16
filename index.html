@@ -187,6 +187,7 @@
       </section>
       <section class="dashboard-panel" aria-labelledby="latest-heading">
         <h2 id="latest-heading">Your latest lab results</h2>
+        <p class="lab-range-note">If a result does not include its own range, this page may show a general adult reference range based on available patient details. These are educational estimates, may differ from the testing laboratory, and are not used for patients under 18.</p>
         <ul id="latest-results" class="latest-list"><li class="muted">Loading your results…</li></ul>
       </section>
       <section class="section-card" aria-labelledby="allergies-heading">
@@ -635,7 +636,7 @@
       } else {
         var noRange = document.createElement("p");
         noRange.className = "lab-range-note";
-        noRange.textContent = "A reference range was not provided with this result.";
+        noRange.textContent = "A lab-specific or supported age-appropriate reference range is not available for this result.";
         card.appendChild(noRange);
       }
       if (item.note && item.note.length) {
