@@ -89,6 +89,7 @@
         <div class="section-heading"><span class="section-icon" aria-hidden="true">⚠</span><h2 id="allergies-heading">Allergies</h2></div>
         <div class="section-content"><ul id="allergies" class="record-list"></ul></div>
       </section>
+      <p class="muted" style="margin:.75rem 0">A section may show no returned records or may be unavailable if the health system could not provide it. An empty result does not confirm that no health information exists.</p>
       <p class="eyebrow" style="margin:1.5rem 0 .65rem">Clinical Records</p>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Problems</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>Medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
@@ -198,13 +199,18 @@
         var section = document.createElement("div");
         section.className = "preview-section";
         var heading = document.createElement("h4");
-        heading.textContent = definition.title + " (" + definition.items.length + ")";
+        heading.textContent = definition.title +
+          (summary.sectionStatus[definition.key] === "unavailable" ? " · Unavailable" : " (" + definition.items.length + ")");
         section.appendChild(heading);
         var list = document.createElement("ul");
         var items = sortByMostRecent(definition.items, definition.getDate);
-        if (!items.length) {
+        if (summary.sectionStatus[definition.key] === "unavailable") {
+          var unavailable = document.createElement("li");
+          unavailable.textContent = "This section could not be retrieved and will not be safe to share until it loads successfully.";
+          list.appendChild(unavailable);
+        } else if (!items.length) {
           var empty = document.createElement("li");
-          empty.textContent = "No records available";
+          empty.textContent = "No records were returned by the health record for this section.";
           list.appendChild(empty);
         } else {
           items.forEach(function (item) {
@@ -247,22 +253,39 @@
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
+          problems: rows[1].items,
+          allergies: rows[2].items,
+          medications: rows[3].items,
+          immunizations: rows[4].items,
+          results: rows[5].items,
+          sectionStatus: {
+            problems: rows[1].status,
+            allergies: rows[2].status,
+            medications: rows[3].status,
+            immunizations: rows[4].status,
+            results: rows[5].status
+          }
         };
         return summary;
       });
     }
 
+    // Keep a successful empty search distinct from a failed or unavailable search.
     function search(client, type, patientId) {
       return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
         .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
+          if (!bundle || bundle.resourceType !== "Bundle") {
+            throw new Error("The server did not return a FHIR Bundle.");
+          }
+          var items = ((bundle.entry) || [])
+            .map(function (entry) { return entry.resource; })
+            .filter(Boolean);
+          return { items: items, status: items.length ? "loaded" : "empty" };
         })
-        .catch(function () { return []; });
+        .catch(function (error) {
+          // Do not turn request failures into empty result sets.
+          return { items: [], status: "unavailable", error: error };
+        });
     }
 
     function showSummary(data) {
@@ -275,11 +298,11 @@
         patient.birthDate || "Birth date not recorded",
         formatAge(patient.birthDate)
       ].join(" · ");
-      fillList("problems", sortByMostRecent(data.problems, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
-      fillList("allergies", sortByMostRecent(data.allergies, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); });
-      fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine);
-      fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); });
-      fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine);
+      fillList("problems", sortByMostRecent(data.problems, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); }, data.sectionStatus.problems);
+      fillList("allergies", sortByMostRecent(data.allergies, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); }, data.sectionStatus.allergies);
+      fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine, data.sectionStatus.medications);
+      fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); }, data.sectionStatus.immunizations);
+      fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine, data.sectionStatus.results);
     }
 
     // Sort newest first; records without a usable date stay at the bottom.
@@ -298,12 +321,18 @@
       }).map(function (entry) { return entry.item; });
     }
 
-    function fillList(id, items, label) {
+    function fillList(id, items, label, status) {
       var list = document.getElementById(id);
       list.textContent = "";
+      if (status === "unavailable") {
+        var unavailable = document.createElement("li");
+        unavailable.textContent = "This information could not be loaded. Please try again later. This does not mean there are no records.";
+        list.appendChild(unavailable);
+        return;
+      }
       if (!items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "None recorded";
+        empty.textContent = "No records were returned by the health record for this section. This does not confirm that no conditions, allergies, medications, or other information exist.";
         list.appendChild(empty);
         return;
       }
@@ -340,6 +369,14 @@
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
     async function createHealthLink(data, selection, expirySeconds) {
       var status = document.getElementById("share-status");
+      var unavailableSections = Object.keys(selection).filter(function (key) {
+        return selection[key] && data.sectionStatus[key] === "unavailable";
+      });
+      if (unavailableSections.length) {
+        status.textContent = "Cannot create the link yet. These selected sections could not be loaded: " +
+          unavailableSections.join(", ") + ". Deselect them or try again after they load.";
+        return;
+      }
       status.textContent = "Encrypting your selected information…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
       var bundle = ipsBundle(data, selection);
