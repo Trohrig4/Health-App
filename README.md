@@ -1,8 +1,8 @@
-# SMART Patient Health App
+# Patient Health Results & Sharing App
 
-A patient-facing health app that lets someone sign in, view health information from an electronic health record, and share a summary with a healthcare professional.
+A patient-facing app designed to make it easy for people to retrieve and access their health results. After signing in, patients can review available lab results, measurements, and other health information from their electronic health record in one easy-to-use place. They can also choose what information to include in a summary and share it with a healthcare professional through a link or QR code.
 
-The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a static website with GitHub Pages.
+The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a static website with GitHub Pages. It displays the information returned for the signed-in patient; it does not guarantee that the connected record contains every result or health record.
 
 **Live app:** https://trohrig4.github.io/Health-App/launch.html  
 **GitHub repository:** https://github.com/Trohrig4/Health-App
@@ -44,19 +44,19 @@ If the sign-in page does not return to the app, check that GitHub Pages is enabl
 
 ## Requirement 1: Working app and clear purpose
 
-**Who is it for?** Patients who want to view their health information and share a summary with a healthcare professional.
+**Who is it for?** Patients who want convenient access to their available health results and other health information, without having to navigate a provider-facing electronic health record.
 
-**What problem does it address?** Patients are often asked to remember or write down information that may already exist in an electronic health record. This app gives the patient a single place to review available information and prepare a shareable summary.
+**What problem does it address?** Health results can be difficult for patients to find and bring to appointments. Patients may also be asked to remember or manually rewrite information that already exists in an electronic health record. This app provides a straightforward patient-facing place to retrieve and review the information returned by the connected record, then prepare selected information to share with a healthcare professional.
 
 **What can a patient do?**
 - Sign in through SMART on FHIR.
-- View patient information and available allergies, problems, medications, immunizations, and lab/observation results.
+- Easily access patient information and available lab results, measurements, allergies, problems, medications, and immunizations.
 - Review record dates and see common measurements in U.S. units when the test and source unit are recognized.
 - Choose which clinical sections to include in a summary.
 - Preview the selected information before sharing.
 - Create a SMART Health Link and QR code.
 
-Compared with a basic SMART launch example, this project adds a patient-friendly record view, clinical sections, missing-data messaging, U.S. unit display conversions, a share-selection and preview workflow, and encrypted SMART Health Link/QR sharing.
+Compared with a basic SMART launch example, this project adds an easy-to-use patient results and records view, plain-language explanations for common lab tests, clinical sections, missing-data messaging, U.S. unit display conversions, a share-selection and preview workflow, and encrypted SMART Health Link/QR sharing.
 
 ---
 
