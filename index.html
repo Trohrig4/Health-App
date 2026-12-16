@@ -112,6 +112,23 @@
     @media(max-width:850px) { .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:520px) { .overview-grid { gap:.55rem; } .overview-card { padding:.8rem; } .patient-card { padding:1rem; } .dashboard-welcome { padding:1.1rem; } .latest-result-row { align-items:flex-start; } }
 
+
+    .patient-nav { display:flex; gap:.45rem; flex-wrap:wrap; margin:0 0 1.1rem; padding:.45rem; background:#eaf2ee; border:1px solid #dce9e2; border-radius:.85rem; }
+    .patient-nav a { color:#315c55; text-decoration:none; font-weight:650; font-size:.9rem; padding:.6rem .9rem; border-radius:.6rem; }
+    .patient-nav a:hover,.patient-nav a:focus { background:#fff; color:#145c51; outline-offset:2px; }
+    .timeline-panel { margin-top:1.2rem; scroll-margin-top:1rem; }
+    .timeline-heading h2 { margin:0; }
+    .timeline-heading p { margin:.2rem 0 .9rem; font-size:.9rem; }
+    .timeline-list { list-style:none; margin:0; padding:0; }
+    .timeline-list li { padding:.85rem 0; border-top:1px solid #edf2ef; }
+    .timeline-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(10rem,auto); gap:1rem; align-items:center; }
+    .timeline-main { min-width:0; }
+    .timeline-main strong { display:block; font-weight:650; }
+    .timeline-main small { display:block; color:var(--muted); margin-top:.15rem; }
+    .timeline-date { color:var(--muted); font-size:.88rem; text-align:right; white-space:nowrap; }
+    .timeline-type { display:inline-block; color:#28675b; background:#eaf4f0; border-radius:999px; padding:.12rem .5rem; font-size:.72rem; font-weight:700; margin-bottom:.25rem; }
+    @media(max-width:520px) { .patient-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .patient-nav a { text-align:center; } .timeline-row { grid-template-columns:minmax(0,1fr); gap:.25rem; } .timeline-date { text-align:left; white-space:normal; } }
+
   </style>
 </head>
 <body>
@@ -125,6 +142,14 @@
     </section>
     <section id="record" hidden>
       <div class="toolbar"><a class="primary-button" href="./launch.html">↻ Restart sign-in</a></div>
+
+      <nav class="patient-nav" aria-label="Main navigation">
+        <a href="#dashboard-start">Home</a>
+        <a href="#records-start">My records</a>
+        <a href="#health-timeline">Health timeline</a>
+        <a href="#share-start">Share</a>
+      </nav>
+      <div id="dashboard-start"></div>
       <section class="dashboard-welcome" aria-labelledby="patient-name">
         <p class="eyebrow">YOUR PERSONAL HEALTH DASHBOARD</p>
         <h1>Welcome to your health dashboard</h1>
@@ -150,12 +175,12 @@
         <div class="section-content"><ul id="allergies" class="record-list"></ul></div>
       </section>
       <p class="muted" style="margin:.75rem 0">A section may show no returned records or may be unavailable if the health system could not provide it. An empty result does not confirm that no health information exists.</p>
-      <div class="records-heading"><h2>Explore your health information</h2><p>Open a section to see the details and dates recorded in your health history.</p></div>
+      <div id="records-start" class="records-heading"><h2>Explore your health information</h2><p>Open a section to see the details and dates recorded in your health history.</p></div>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
+      <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p></div><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
           <p class="expiry-note">The expiry is included in the SMART Health Link as a reminder for receiving apps. This demo hosting service may not automatically block access after the selected time.</p>
@@ -176,6 +201,13 @@
           <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
         </div>
       </details>
+
+      <section id="health-timeline" class="dashboard-panel timeline-panel" aria-labelledby="timeline-heading">
+        <div class="timeline-heading">
+          <div><h2 id="timeline-heading">Your health timeline</h2><p class="muted">A chronological view of the dates in your health record, newest first.</p></div>
+        </div>
+        <ol id="timeline-list" class="timeline-list"><li class="muted">Loading your health history…</li></ol>
+      </section>
       <a href="./" id="sign-out" class="signout">Sign out</a>
     </section>
     <p id="error" class="error" hidden></p>
@@ -364,6 +396,7 @@
       fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); }, data.sectionStatus.immunizations);
       fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine, data.sectionStatus.results);
       renderDashboard(data);
+      renderHealthTimeline(data);
     }
 
     function renderDashboard(data) {
@@ -410,6 +443,88 @@
         left.appendChild(name);
         left.appendChild(date);
         row.appendChild(left);
+        li.appendChild(row);
+        list.appendChild(li);
+      });
+    }
+
+
+    function renderHealthTimeline(data) {
+      var events = [];
+      function addRecords(items, type, getDate, getLabel) {
+        items.forEach(function (item) {
+          var rawDate = getDate(item);
+          events.push({
+            type: type,
+            label: getLabel(item),
+            rawDate: rawDate || "",
+            timestamp: rawDate ? Date.parse(rawDate) : NaN
+          });
+        });
+      }
+      addRecords(data.problems, "Health concern", function (item) {
+        return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start);
+      }, function (item) { return codeText(item.code) || "Health concern"; });
+      addRecords(data.allergies, "Allergy", function (item) {
+        return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start);
+      }, function (item) { return codeText(item.code) || "Allergy record"; });
+      addRecords(data.medications, "Medication", function (item) {
+        return item.authoredOn;
+      }, function (item) { return medicationName(item); });
+      addRecords(data.immunizations, "Vaccination", function (item) {
+        return item.occurrenceDateTime || item.occurrenceString;
+      }, function (item) { return codeText(item.vaccineCode) || "Vaccination"; });
+      addRecords(data.results, "Lab or measurement", function (item) {
+        return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued;
+      }, function (item) {
+        var result = resultLine(item);
+        return result.name || "Lab or measurement";
+      });
+
+      events.sort(function (a, b) {
+        var aHasDate = Number.isFinite(a.timestamp);
+        var bHasDate = Number.isFinite(b.timestamp);
+        if (aHasDate && bHasDate) return b.timestamp - a.timestamp;
+        if (aHasDate) return -1;
+        if (bHasDate) return 1;
+        return a.type.localeCompare(b.type);
+      });
+
+      var list = document.getElementById("timeline-list");
+      list.textContent = "";
+      var statuses = ["problems", "allergies", "medications", "immunizations", "results"];
+      var hasUnavailable = statuses.some(function (key) { return data.sectionStatus[key] === "unavailable"; });
+      if (hasUnavailable) {
+        var notice = document.createElement("li");
+        notice.className = "muted";
+        notice.textContent = "Some health record sections could not be loaded, so this timeline may be incomplete.";
+        list.appendChild(notice);
+      }
+      if (!events.length) {
+        var empty = document.createElement("li");
+        empty.className = "muted";
+        empty.textContent = "No dated health records were returned for the available sections.";
+        list.appendChild(empty);
+        return;
+      }
+      events.forEach(function (event) {
+        var li = document.createElement("li");
+        var row = document.createElement("div");
+        row.className = "timeline-row";
+        var main = document.createElement("div");
+        main.className = "timeline-main";
+        var type = document.createElement("span");
+        type.className = "timeline-type";
+        type.textContent = event.type;
+        var label = document.createElement("strong");
+        label.textContent = event.label;
+        main.appendChild(type);
+        main.appendChild(label);
+        var date = document.createElement("span");
+        date.className = "timeline-date";
+        date.textContent = event.rawDate ? formatRecordDate(event.rawDate) : "Date not recorded";
+        row.appendChild(main);
+        row.appendChild(date);
         li.appendChild(row);
         list.appendChild(li);
       });
