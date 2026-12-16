@@ -59,6 +59,10 @@
     .preview-section ul { margin:.25rem 0 0; padding-left:1.25rem; }
     .preview-section li { padding:.2rem 0; overflow-wrap:anywhere; }
     .preview-meta { color:var(--muted); font-size:.88rem; }
+    .expiry-control { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin:1rem 0; }
+    .expiry-control select { padding:.6rem .75rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; color:var(--ink); background:#fff; }
+    .expiry-note { margin:.4rem 0 1rem; font-size:.85rem; color:var(--muted); }
+    .share-expiry { margin:.75rem 0; font-size:.9rem; color:var(--muted); }
     textarea { width:100%; min-height:6rem; margin-top:.75rem; padding:.7rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
     #qr { display:none; margin-top:.75rem; }
     .error { color:#a32626; background:#fff0f0; border:1px solid #f0cccc; border-radius:.6rem; padding:.8rem 1rem; }
@@ -92,6 +96,8 @@
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Labs &amp; Observations</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><p>Choose which parts of your health summary to include, then create a secure SMART Health Link or QR code to share with a healthcare professional.</p><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+          <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
+          <p class="expiry-note">The expiry is included in the SMART Health Link as a reminder for receiving apps. This demo hosting service may not automatically block access after the selected time.</p>
           <fieldset class="share-selection"><legend>Information to share</legend>
             <label><input type="checkbox" id="share-problems" checked> Problems</label>
             <label><input type="checkbox" id="share-allergies" checked> Allergies</label>
@@ -105,6 +111,7 @@
             <p id="preview-patient" class="preview-meta"></p>
             <div id="preview-sections"></div>
           </section>
+          <p id="share-expiry-display" class="share-expiry" hidden></p>
           <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
         </div>
       </details>
@@ -145,7 +152,8 @@
         document.getElementById("share-status").textContent = "Your health information is still loading. Please try again.";
         return;
       }
-      createHealthLink(summary, selection).catch(function (error) {
+      var expirySeconds = Number(document.getElementById("share-expiry").value);
+      createHealthLink(summary, selection, expirySeconds).catch(function (error) {
         document.getElementById("share-status").textContent = error.message || String(error);
       });
     });
@@ -330,7 +338,7 @@
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
     // then put that short manifest URL in the link. Spec:
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data, selection) {
+    async function createHealthLink(data, selection, expirySeconds) {
       var status = document.getElementById("share-status");
       status.textContent = "Encrypting your selected information…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
@@ -364,6 +372,15 @@
         key: key,
         label: "International Patient Summary"
       };
+      var expiryDisplay = document.getElementById("share-expiry-display");
+      if (expirySeconds > 0) {
+        payload.exp = Math.floor(Date.now() / 1000) + expirySeconds;
+        expiryDisplay.textContent = "Expiry reminder: " + new Date(payload.exp * 1000).toLocaleString() + ". The demo host may still allow access after this time.";
+        expiryDisplay.hidden = false;
+      } else {
+        expiryDisplay.textContent = "No expiry reminder is included in this link.";
+        expiryDisplay.hidden = false;
+      }
       var shlink = "shlink:/" + base64url(JSON.stringify(payload));
       var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
 
