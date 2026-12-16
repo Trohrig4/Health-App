@@ -128,6 +128,26 @@
     .timeline-type { display:inline-block; color:#28675b; background:#eaf4f0; border-radius:999px; padding:.12rem .5rem; font-size:.72rem; font-weight:700; margin-bottom:.25rem; }
     @media(max-width:520px) { .patient-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .patient-nav a { text-align:center; } .timeline-row { grid-template-columns:minmax(0,1fr); gap:.25rem; } .timeline-date { text-align:left; white-space:normal; } }
 
+
+    /* Patient-friendly lab result cards */
+    .lab-card { border:1px solid var(--line); border-radius:.85rem; padding:1rem; background:#fff; }
+    .lab-card + .lab-card { margin-top:.75rem; }
+    .lab-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+    .lab-name { font-weight:700; }
+    .lab-date { color:var(--muted); font-size:.82rem; text-align:right; }
+    .lab-value-line { display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; margin:.55rem 0 .35rem; }
+    .lab-value { font-size:1.55rem; font-weight:750; line-height:1.2; }
+    .lab-unit { color:var(--muted); font-size:.9rem; }
+    .lab-status { display:inline-flex; align-items:center; border-radius:999px; padding:.2rem .6rem; font-size:.78rem; font-weight:700; background:#edf5f1; color:#28675b; }
+    .lab-status.outside { background:#fff3e8; color:#94501c; }
+    .lab-range { margin-top:.75rem; }
+    .lab-range-labels { display:flex; justify-content:space-between; gap:.5rem; color:var(--muted); font-size:.78rem; }
+    .lab-range-track { position:relative; height:.55rem; margin:.45rem .1rem .3rem; border-radius:999px; background:linear-gradient(90deg,#f4d9c9 0%,#d8eee2 18%,#d8eee2 82%,#f4d9c9 100%); }
+    .lab-range-marker { position:absolute; top:50%; width:.95rem; height:.95rem; border:3px solid #fff; border-radius:50%; background:#176b60; box-shadow:0 0 0 1px #176b60; transform:translate(-50%,-50%); }
+    .lab-range-note { color:var(--muted); font-size:.8rem; margin:.45rem 0 0; }
+    .lab-explanation { color:var(--muted); font-size:.85rem; margin:.45rem 0 0; }
+    @media(max-width:520px) { .lab-card-top { display:block; } .lab-date { text-align:left; margin-top:.15rem; } }
+
   </style>
 </head>
 <body>
@@ -402,7 +422,7 @@
       fillList("allergies", sortByMostRecent(data.allergies, function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }), function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); }, data.sectionStatus.allergies);
       fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine, data.sectionStatus.medications);
       fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); }, data.sectionStatus.immunizations);
-      fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine, data.sectionStatus.results);
+      renderObservationList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), data.sectionStatus.results);
       renderDashboard(data);
       renderHealthTimeline(data);
     }
@@ -439,23 +459,143 @@
         return;
       }
       latest.forEach(function (item) {
-        var content = resultLine(item);
         var li = document.createElement("li");
-        var row = document.createElement("div");
-        row.className = "latest-result-row";
-        var left = document.createElement("div");
-        var name = document.createElement("strong");
-        name.textContent = content.name || "Unnamed result";
-        var date = document.createElement("small");
-        date.textContent = (content.dateLabel || "Date") + ": " + (content.date || "Date not recorded");
-        left.appendChild(name);
-        left.appendChild(date);
-        row.appendChild(left);
-        li.appendChild(row);
+        li.appendChild(buildObservationCard(item));
         list.appendChild(li);
       });
     }
 
+
+    // Use only the reference range supplied with this Observation. Do not invent a normal range.
+    function observationRange(item) {
+      var ranges = Array.isArray(item.referenceRange) ? item.referenceRange : [];
+      var range = ranges[0];
+      if (!range) return null;
+      if (range.low && range.high && range.low.value != null && range.high.value != null) {
+        var low = usRangeQuantity(item, range.low);
+        var high = usRangeQuantity(item, range.high);
+        return { low: low.value, high: high.value, unit: low.unit || high.unit || "", lowRaw: Number(low.value), highRaw: Number(high.value), text: range.text || "" };
+      }
+      return { text: range.text || (range.low && range.high ? "Reference range provided" : "") };
+    }
+
+    function usRangeQuantity(item, quantity) {
+      var copy = {
+        code: item.code,
+        valueQuantity: quantity
+      };
+      return usDisplayQuantity(copy) || { value: quantity.value, unit: quantity.unit || "" };
+    }
+
+    function observationStatus(value, range) {
+      if (!range || !Number.isFinite(range.lowRaw) || !Number.isFinite(range.highRaw) || !Number.isFinite(Number(value))) return "";
+      if (Number(value) < range.lowRaw) return "Below the reference range";
+      if (Number(value) > range.highRaw) return "Above the reference range";
+      return "Within the reference range";
+    }
+
+    function buildObservationCard(item) {
+      var card = document.createElement("article");
+      card.className = "lab-card";
+      var line = resultLine(item);
+      var top = document.createElement("div");
+      top.className = "lab-card-top";
+      var name = document.createElement("div");
+      name.className = "lab-name";
+      name.textContent = codeText(item.code) || "Lab result or measurement";
+      var date = document.createElement("div");
+      date.className = "lab-date";
+      date.textContent = (line.dateLabel || "Date taken") + ": " + (line.date || "Date not recorded");
+      top.appendChild(name);
+      top.appendChild(date);
+      card.appendChild(top);
+
+      var quantity = usDisplayQuantity(item);
+      var valueLine = document.createElement("div");
+      valueLine.className = "lab-value-line";
+      var value = document.createElement("span");
+      value.className = "lab-value";
+      value.textContent = quantity ? quantity.value : (item.valueString || "Result recorded");
+      valueLine.appendChild(value);
+      if (quantity && quantity.unit) {
+        var unit = document.createElement("span");
+        unit.className = "lab-unit";
+        unit.textContent = quantity.unit;
+        valueLine.appendChild(unit);
+      }
+      card.appendChild(valueLine);
+
+      var range = observationRange(item);
+      var status = observationStatus(quantity && quantity.value, range);
+      if (status) {
+        var badge = document.createElement("span");
+        badge.className = "lab-status" + (status === "Within the reference range" ? "" : " outside");
+        badge.textContent = status;
+        card.appendChild(badge);
+      }
+      if (range && Number.isFinite(range.lowRaw) && Number.isFinite(range.highRaw) && range.highRaw > range.lowRaw) {
+        var rangeBox = document.createElement("div");
+        rangeBox.className = "lab-range";
+        var labels = document.createElement("div");
+        labels.className = "lab-range-labels";
+        var low = document.createElement("span");
+        low.textContent = "Low: " + range.low + (range.unit ? " " + range.unit : "");
+        var high = document.createElement("span");
+        high.textContent = "High: " + range.high + (range.unit ? " " + range.unit : "");
+        labels.appendChild(low);
+        labels.appendChild(high);
+        var track = document.createElement("div");
+        track.className = "lab-range-track";
+        var marker = document.createElement("span");
+        marker.className = "lab-range-marker";
+        var numericValue = Number(quantity && quantity.value);
+        var position = Math.max(0, Math.min(100, ((numericValue - range.lowRaw) / (range.highRaw - range.lowRaw)) * 100));
+        marker.style.left = position + "%";
+        track.appendChild(marker);
+        rangeBox.appendChild(labels);
+        rangeBox.appendChild(track);
+        card.appendChild(rangeBox);
+      } else if (range && range.text) {
+        var rangeNote = document.createElement("p");
+        rangeNote.className = "lab-range-note";
+        rangeNote.textContent = "Reference information: " + range.text;
+        card.appendChild(rangeNote);
+      } else {
+        var noRange = document.createElement("p");
+        noRange.className = "lab-range-note";
+        noRange.textContent = "A reference range was not provided with this result.";
+        card.appendChild(noRange);
+      }
+      if (item.note && item.note.length) {
+        var note = document.createElement("p");
+        note.className = "lab-explanation";
+        note.textContent = item.note.map(function (entry) { return entry.text || ""; }).filter(Boolean).join(" ");
+        if (note.textContent) card.appendChild(note);
+      }
+      return card;
+    }
+
+    function renderObservationList(id, items, status) {
+      var list = document.getElementById(id);
+      list.textContent = "";
+      if (status === "unavailable") {
+        var unavailable = document.createElement("li");
+        unavailable.textContent = "These results could not be loaded. This does not mean there are no results.";
+        list.appendChild(unavailable);
+        return;
+      }
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.textContent = "No lab results or measurements were returned by the health record.";
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.appendChild(buildObservationCard(item));
+        list.appendChild(li);
+      });
+    }
 
     function renderHealthTimeline(data) {
       var events = [];
