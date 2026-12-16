@@ -535,23 +535,29 @@
       };
       var ranges = {
         "2951-2": both(137, 147, "mmol/L"),       // Sodium
-        "2823-3": both(3.4, 5.3, "mmol/L"),        // Potassium
-        "2075-0": both(99, 108, "mmol/L"),         // Chloride
-        "2028-9": both(22, 29, "mmol/L"),          // Carbon dioxide
-        "17861-6": both(8.7, 10.7, "mg/dL"),       // Calcium
-        "1751-7": both(3.5, 5.0, "g/dL"),          // Albumin
-        "6768-6": both(30, 125, "U/L"),            // Alkaline phosphatase
-        "1742-6": both(0, 40, "U/L"),              // ALT
-        "1920-8": both(3, 44, "U/L"),              // AST
-        "1975-2": both(0.2, 1.3, "mg/dL"),         // Total bilirubin
-        "2885-2": both(6.0, 8.2, "g/dL"),          // Total protein
-        "3094-0": both(8, 21, "mg/dL"),            // BUN
-        "6690-2": both(4.0, 10.0, "10^3/uL"),      // WBC
-        "787-2": both(82, 103, "fL"),              // MCV
-        "785-6": both(26, 34, "pg"),               // MCH
-        "786-4": both(30, 37, "g/dL"),             // MCHC
-        "777-3": both(150, 399, "10^3/uL")         // Platelets
-      };
+        "2823-3": both(3.4, 5.3, "mmol/L"),       // Potassium
+        "2075-0": both(99, 108, "mmol/L"),        // Chloride
+        "2028-9": both(22, 29, "mmol/L"),         // Carbon dioxide
+        "17861-6": both(8.7, 10.7, "mg/dL"),      // Calcium
+        "1751-7": both(3.5, 5.0, "g/dL"),         // Albumin
+        "6768-6": both(30, 125, "U/L"),           // Alkaline phosphatase
+        "1742-6": both(0, 40, "U/L"),             // ALT
+        "1920-8": both(3, 44, "U/L"),             // AST
+        "1975-2": both(0.2, 1.3, "mg/dL"),        // Total bilirubin
+        "2885-2": both(6.0, 8.2, "g/dL"),         // Total protein
+        "3094-0": both(8, 21, "mg/dL"),           // BUN
+        "6690-2": both(4.0, 10.0, "10*3/uL"),     // WBC; FHIR UCUM unit spelling
+        "787-2": both(82, 103, "fL"),             // MCV
+        "785-6": both(26, 34, "pg"),              // MCH
+        "786-4": both(30, 37, "g/dL"),            // MCHC
+        "777-3": both(150, 399, "10*3/uL"),       // Platelets; FHIR UCUM unit spelling
+        "21000-5": both(36.5, 45.9, "fL"),        // RDW-SD, adult male interval
+        "32623-1": both(7.4, 11.4, "fL"),         // MPV, adult male interval
+        "2571-8": both(50, 150, "mg/dL"),         // Triglycerides, general adult interval
+        "2085-9": both(40, 80, "mg/dL"),          // HDL, general adult reference interval
+        "18262-6": both(85, 125, "mg/dL"),        // LDL, general adult reference interval
+        "39156-5": both(18.5, 24.9, "kg/m2")      // Adult BMI screening category (not a lab range)
+      };;
       if (code === "2160-0") return sexSpecific([0.75, 1.20], [0.65, 1.00], "mg/dL");
       if (code === "789-8") return sexSpecific([4.50, 5.90], [4.00, 5.20], "10^6/uL");
       if (code === "718-7") return sexSpecific([13.5, 17.5], [12.0, 16.0], "g/dL");
