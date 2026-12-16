@@ -199,7 +199,7 @@
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><p class="muted">You can download the lab records currently loaded for this patient to help build a more complete reference-range catalog.</p><div class="share-actions" style="margin:.75rem 0"><button id="download-lab-inventory" class="secondary-button" type="button">Download Lab Inventory</button><span id="lab-inventory-status" class="muted" aria-live="polite"></span></div><ul id="results" class="record-list"></ul></div></details>
       <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p></div><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
@@ -260,6 +260,8 @@
     });
 
     document.getElementById("preview-share").addEventListener("click", renderSharePreview);
+
+    document.getElementById("download-lab-inventory").addEventListener("click", downloadLabInventory);
 
     ["problems", "allergies", "medications", "immunizations", "results"].forEach(function (name) {
       document.getElementById("share-" + name).addEventListener("change", function () {
@@ -389,6 +391,44 @@
         };
         return summary;
       });
+    }
+
+    // Export the Observation records already loaded for the signed-in patient.
+    // The current search requests up to 20 Observations; this export does not claim to be exhaustive.
+    function downloadLabInventory() {
+      var status = document.getElementById("lab-inventory-status");
+      if (!summary) {
+        status.textContent = "Your health information is still loading. Please try again.";
+        return;
+      }
+      if (summary.sectionStatus.results === "unavailable") {
+        status.textContent = "Lab records could not be loaded, so there is nothing to export.";
+        return;
+      }
+      var patient = summary.patient;
+      var inventory = {
+        exportedAt: new Date().toISOString(),
+        patient: {
+          id: patient.id || "",
+          name: formatName(patient),
+          birthDate: patient.birthDate || null,
+          gender: patient.gender || null
+        },
+        observationCount: summary.results.length,
+        retrievalNote: "This file contains the Observation resources currently loaded by the app. The app's current FHIR search requests up to 20 Observations, so additional records may exist beyond this export.",
+        observations: summary.results
+      };
+      var blob = new Blob([JSON.stringify(inventory, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      var safeId = String(patient.id || "patient").replace(/[^a-zA-Z0-9_-]/g, "_");
+      link.href = url;
+      link.download = "lab-inventory-" + safeId + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      status.textContent = "Downloaded " + summary.results.length + " loaded Observation record(s). Upload the JSON file here.";
     }
 
     // Keep a successful empty search distinct from a failed or unavailable search.
