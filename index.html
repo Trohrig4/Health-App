@@ -460,23 +460,91 @@
       }
       latest.forEach(function (item) {
         var li = document.createElement("li");
-        li.appendChild(buildObservationCard(item));
+        li.appendChild(buildObservationCard(item, summary && summary.patient));
         list.appendChild(li);
       });
     }
 
 
     // Use only the reference range supplied with this Observation. Do not invent a normal range.
-    function observationRange(item) {
+    function patientAgeYears(patient) {
+      if (!patient || !patient.birthDate) return null;
+      var birth = new Date(patient.birthDate + "T00:00:00");
+      if (isNaN(birth.getTime())) return null;
+      var today = new Date();
+      var age = today.getFullYear() - birth.getFullYear();
+      if (today.getMonth() < birth.getMonth() ||
+          (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age -= 1;
+      return age;
+    }
+
+    // General adult reference intervals for selected common tests.
+    // These are educational fallback values, not a substitute for the performing lab's interval.
+    function generalAdultRange(item, patient) {
+      var age = patientAgeYears(patient);
+      if (age == null || age < 18) return null;
+      var coding = item.code && item.code.coding || [];
+      var code = (coding.filter(function (entry) { return entry.system === "http://loinc.org"; })[0] || {}).code || "";
+      var gender = (patient.gender || "").toLowerCase();
+      var both = function (low, high, unit) { return { low: low, high: high, unit: unit }; };
+      var sexSpecific = function (male, female, unit) {
+        if (gender === "male") return both(male[0], male[1], unit);
+        if (gender === "female") return both(female[0], female[1], unit);
+        return null;
+      };
+      var ranges = {
+        "2951-2": both(137, 147, "mmol/L"),       // Sodium
+        "2823-3": both(3.4, 5.3, "mmol/L"),        // Potassium
+        "2075-0": both(99, 108, "mmol/L"),         // Chloride
+        "2028-9": both(22, 29, "mmol/L"),          // Carbon dioxide
+        "17861-6": both(8.7, 10.7, "mg/dL"),       // Calcium
+        "1751-7": both(3.5, 5.0, "g/dL"),          // Albumin
+        "6768-6": both(30, 125, "U/L"),            // Alkaline phosphatase
+        "1742-6": both(0, 40, "U/L"),              // ALT
+        "1920-8": both(3, 44, "U/L"),              // AST
+        "1975-2": both(0.2, 1.3, "mg/dL"),         // Total bilirubin
+        "2885-2": both(6.0, 8.2, "g/dL"),          // Total protein
+        "3094-0": both(8, 21, "mg/dL"),            // BUN
+        "6690-2": both(4.0, 10.0, "10^3/uL"),      // WBC
+        "787-2": both(82, 103, "fL"),              // MCV
+        "785-6": both(26, 34, "pg"),               // MCH
+        "786-4": both(30, 37, "g/dL"),             // MCHC
+        "777-3": both(150, 399, "10^3/uL")         // Platelets
+      };
+      if (code === "2160-0") return sexSpecific([0.75, 1.20], [0.65, 1.00], "mg/dL");
+      if (code === "789-8") return sexSpecific([4.50, 5.90], [4.00, 5.20], "10^6/uL");
+      if (code === "718-7") return sexSpecific([13.5, 17.5], [12.0, 16.0], "g/dL");
+      if (code === "4544-3") return sexSpecific([42, 54], [37, 47], "%");
+      return ranges[code] || null;
+    }
+
+    function observationRange(item, patient) {
       var ranges = Array.isArray(item.referenceRange) ? item.referenceRange : [];
       var range = ranges[0];
-      if (!range) return null;
-      if (range.low && range.high && range.low.value != null && range.high.value != null) {
+      if (range && range.low && range.high &&
+          range.low.value != null && range.high.value != null) {
         var low = usRangeQuantity(item, range.low);
         var high = usRangeQuantity(item, range.high);
-        return { low: low.value, high: high.value, unit: low.unit || high.unit || "", lowRaw: Number(low.value), highRaw: Number(high.value), text: range.text || "" };
+        return {
+          low: low.value, high: high.value, unit: low.unit || high.unit || "",
+          lowRaw: Number(low.value), highRaw: Number(high.value),
+          text: range.text || "", source: "Lab-provided reference range"
+        };
       }
-      return { text: range.text || (range.low && range.high ? "Reference range provided" : "") };
+      if (range && range.text) {
+        return { text: range.text, source: "Lab-provided reference information" };
+      }
+
+      var fallback = generalAdultRange(item, patient);
+      if (!fallback) return null;
+      var quantity = usDisplayQuantity(item);
+      if (!quantity || !quantity.unit ||
+          quantity.unit.toLowerCase() !== fallback.unit.toLowerCase()) return null;
+      return {
+        low: fallback.low.toFixed(2), high: fallback.high.toFixed(2),
+        unit: fallback.unit, lowRaw: fallback.low, highRaw: fallback.high,
+        source: "General adult reference range"
+      };
     }
 
     function usRangeQuantity(item, quantity) {
@@ -494,7 +562,7 @@
       return "Within the reference range";
     }
 
-    function buildObservationCard(item) {
+    function buildObservationCard(item, patient) {
       var card = document.createElement("article");
       card.className = "lab-card";
       var line = resultLine(item);
@@ -525,7 +593,7 @@
       }
       card.appendChild(valueLine);
 
-      var range = observationRange(item);
+      var range = observationRange(item, patient);
       var status = observationStatus(quantity && quantity.value, range);
       if (status) {
         var badge = document.createElement("span");
@@ -555,10 +623,14 @@
         rangeBox.appendChild(labels);
         rangeBox.appendChild(track);
         card.appendChild(rangeBox);
+        var sourceNote = document.createElement("p");
+        sourceNote.className = "lab-range-note";
+        sourceNote.textContent = range.source || "Reference range";
+        card.appendChild(sourceNote);
       } else if (range && range.text) {
         var rangeNote = document.createElement("p");
         rangeNote.className = "lab-range-note";
-        rangeNote.textContent = "Reference information: " + range.text;
+        rangeNote.textContent = (range.source || "Reference information") + ": " + range.text;
         card.appendChild(rangeNote);
       } else {
         var noRange = document.createElement("p");
@@ -592,7 +664,7 @@
       }
       items.forEach(function (item) {
         var li = document.createElement("li");
-        li.appendChild(buildObservationCard(item));
+        li.appendChild(buildObservationCard(item, summary && summary.patient));
         list.appendChild(li);
       });
     }
