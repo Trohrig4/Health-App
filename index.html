@@ -540,14 +540,59 @@
       return date.toLocaleString(undefined, options);
     }
 
+    // Display common measurements in U.S. clinical units. Convert only when
+    // both the LOINC test and source unit are recognized; otherwise preserve the FHIR value.
+    function usDisplayQuantity(resource) {
+      var quantity = resource.valueQuantity;
+      if (!quantity || quantity.value == null) return null;
+      var value = Number(quantity.value);
+      if (!Number.isFinite(value)) return { value: quantity.value, unit: quantity.unit || "" };
+
+      var coding = resource.code && resource.code.coding || [];
+      var loincCode = (coding.filter(function (item) { return item.system === "http://loinc.org"; })[0] || {}).code || "";
+      var unitCode = quantity.code || quantity.unit || "";
+      var unit = quantity.unit || unitCode;
+      var converted = value;
+      var targetUnit = unit;
+
+      // Glucose: mmol/L to mg/dL.
+      if (["2345-7", "2339-0", "1558-6"].indexOf(loincCode) >= 0 && /^(mmol\/L|mmol\/l)$/.test(unitCode)) {
+        converted = value * 18.0182; targetUnit = "mg/dL";
+      // Total, HDL, and LDL cholesterol: mmol/L to mg/dL.
+      } else if (["2093-3", "2085-9", "13457-7"].indexOf(loincCode) >= 0 && /^(mmol\/L|mmol\/l)$/.test(unitCode)) {
+        converted = value * 38.67; targetUnit = "mg/dL";
+      // Triglycerides: mmol/L to mg/dL.
+      } else if (loincCode === "2571-8" && /^(mmol\/L|mmol\/l)$/.test(unitCode)) {
+        converted = value * 88.57; targetUnit = "mg/dL";
+      // Creatinine: umol/L to mg/dL.
+      } else if (loincCode === "2160-0" && /^(umol\/L|µmol\/L|μmol\/L)$/.test(unitCode)) {
+        converted = value / 88.4; targetUnit = "mg/dL";
+      // Hemoglobin A1c: IFCC mmol/mol to U.S. NGSP percent.
+      } else if (loincCode === "4548-4" && /^(mmol\/mol)$/.test(unitCode)) {
+        converted = (0.09148 * value) + 2.152; targetUnit = "%";
+      // Body weight: kilograms to pounds.
+      } else if (loincCode === "29463-7" && /^(kg)$/.test(unitCode)) {
+        converted = value * 2.2046226218; targetUnit = "lb";
+      // Body height: centimeters to feet and inches.
+      } else if (loincCode === "8302-2" && /^(cm)$/.test(unitCode)) {
+        var totalInches = value / 2.54;
+        var feet = Math.floor(totalInches / 12);
+        var inches = totalInches - feet * 12;
+        return { value: feet + " ft " + inches.toFixed(2) + " in", unit: "" };
+      // Body temperature: Celsius to Fahrenheit.
+      } else if (loincCode === "8310-5" && /^(Cel|°C|C)$/.test(unitCode)) {
+        converted = (value * 9 / 5) + 32; targetUnit = "°F";
+      }
+
+      return { value: converted.toFixed(2), unit: targetUnit };
+    }
+
     function resultLine(resource) {
       var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
+      var quantity = usDisplayQuantity(resource);
       var value = name;
-      if (quantity && quantity.value != null) {
-        var numericValue = Number(quantity.value);
-        var displayValue = Number.isFinite(numericValue) ? numericValue.toFixed(2) : quantity.value;
-        value += ": " + displayValue + (quantity.unit ? " " + quantity.unit : "");
+      if (quantity) {
+        value += ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
       } else if (resource.valueString) {
         value += ": " + resource.valueString;
       }
