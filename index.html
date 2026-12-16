@@ -68,6 +68,50 @@
     .error { color:#a32626; background:#fff0f0; border:1px solid #f0cccc; border-radius:.6rem; padding:.8rem 1rem; }
     .signout { display:inline-block; margin-top:1.25rem; color:var(--brand); font-weight:600; }
     @media (max-width:650px) { .topbar { padding:1rem; } main { margin:1.2rem auto; padding:0 .85rem 2rem; } .patient-card { padding:1.1rem; } h1 { font-size:1.45rem; } .toolbar .primary-button { width:100%; justify-content:center; } }
+
+    /* Patient-friendly dashboard redesign */
+    :root { --ink:#183b3b; --muted:#647b7b; --line:#e0eae7; --brand:#176b60; --brand-dark:#164a46; }
+    body { background:#f5f8f7; color:var(--ink); }
+    .topbar { background:var(--brand-dark); }
+    main { max-width:1120px; margin:1.5rem auto; }
+    .patient-card,.section-card { border-color:var(--line); border-radius:1.1rem; box-shadow:0 4px 18px #173e3910; }
+    .patient-card { padding:1.6rem; }
+    .dashboard-welcome { background:linear-gradient(125deg,#e7f3ef,#f7fbf9); border:1px solid #d6e8e1; border-radius:1.15rem; padding:1.5rem; margin-bottom:1rem; }
+    .dashboard-welcome h1 { font-size:clamp(1.65rem,4vw,2.25rem); margin:.15rem 0 .45rem; }
+    .dashboard-subtitle { color:#526e68; margin:0; }
+    .patient-identity { display:flex; align-items:center; gap:1rem; margin-top:1.25rem; padding-top:1rem; border-top:1px solid #d6e8e1; }
+    .patient-avatar { width:3rem; height:3rem; flex:0 0 3rem; border-radius:1rem; display:grid; place-items:center; background:#d2e8df; color:#17584e; font-size:1.3rem; font-weight:750; }
+    .patient-identity h2 { font-size:1.1rem; margin:0; }
+    .patient-identity p { margin:.15rem 0 0; color:var(--muted); font-size:.9rem; }
+    .dashboard-section-title { margin:1.5rem 0 .7rem; font-size:1.05rem; }
+    .overview-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; margin:1rem 0 1.35rem; }
+    .overview-card { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1rem; min-width:0; }
+    .overview-card .overview-icon { width:2.35rem; height:2.35rem; display:grid; place-items:center; border-radius:.75rem; background:#eaf4f0; color:var(--brand); font-size:1.15rem; margin-bottom:.65rem; }
+    .overview-card strong { display:block; font-size:.92rem; }
+    .overview-count { display:block; font-size:1.55rem; font-weight:750; line-height:1.25; margin:.2rem 0; }
+    .overview-card small { color:var(--muted); }
+    .dashboard-panel { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1.15rem 1.25rem; margin:1rem 0; }
+    .dashboard-panel h2 { margin-bottom:.8rem; }
+    .latest-list { list-style:none; margin:0; padding:0; }
+    .latest-list li { padding:.75rem 0; }
+    .latest-list li+li { border-top:1px solid #edf2ef; }
+    .latest-result-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .latest-result-row strong { display:block; }
+    .latest-result-row small { color:var(--muted); }
+    .latest-value { text-align:right; font-weight:700; white-space:nowrap; }
+    .records-heading { margin:1.8rem 0 .7rem; }
+    .records-heading h2 { font-size:1.25rem; margin:0; }
+    .records-heading p { color:var(--muted); margin:.2rem 0 0; font-size:.9rem; }
+    .section-icon { background:#eaf4f0; color:var(--brand); }
+    details.section-card > summary:after { color:var(--brand); }
+    .primary-button { background:var(--brand); border-radius:.75rem; }
+    .primary-button:hover { background:#12584f; }
+    .secondary-button { color:var(--brand-dark); border-color:#cfe1da; background:#edf5f1; border-radius:.75rem; }
+    .share-panel-intro { background:#edf6f1; border:1px solid #d8e9df; border-radius:.85rem; padding:1rem; margin-bottom:1rem; }
+    .signout { color:var(--brand); }
+    @media(max-width:850px) { .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:520px) { .overview-grid { gap:.55rem; } .overview-card { padding:.8rem; } .patient-card { padding:1rem; } .dashboard-welcome { padding:1.1rem; } .latest-result-row { align-items:flex-start; } }
+
   </style>
 </head>
 <body>
@@ -81,22 +125,38 @@
     </section>
     <section id="record" hidden>
       <div class="toolbar"><a class="primary-button" href="./launch.html">↻ Restart sign-in</a></div>
-      <section class="patient-card" aria-labelledby="patient-name">
-        <p class="eyebrow">Your health record</p><h1 id="patient-name">My health summary</h1>
-        <h2>Patient Information</h2><p id="identity" class="demographics"></p>
+      <section class="dashboard-welcome" aria-labelledby="patient-name">
+        <p class="eyebrow">YOUR PERSONAL HEALTH DASHBOARD</p>
+        <h1>Welcome to your health dashboard</h1>
+        <p class="dashboard-subtitle">Your health information, organized in one place.</p>
+        <div class="patient-identity">
+          <div class="patient-avatar" aria-hidden="true">♥</div>
+          <div><h2 id="patient-name">Your health record</h2><p id="identity" class="demographics"></p></div>
+        </div>
+      </section>
+      <h2 class="dashboard-section-title">Your health at a glance</h2>
+      <section class="overview-grid" aria-label="Health record overview">
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">⌁</span><strong>Lab results</strong><span class="overview-count" id="count-results">—</span><small>Records available</small></div>
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">＋</span><strong>Medications</strong><span class="overview-count" id="count-medications">—</span><small>Records available</small></div>
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">♧</span><strong>Vaccinations</strong><span class="overview-count" id="count-immunizations">—</span><small>Records available</small></div>
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">⚠</span><strong>Allergies</strong><span class="overview-count" id="count-allergies">—</span><small>Records available</small></div>
+      </section>
+      <section class="dashboard-panel" aria-labelledby="latest-heading">
+        <h2 id="latest-heading">Your latest lab results</h2>
+        <ul id="latest-results" class="latest-list"><li class="muted">Loading your results…</li></ul>
       </section>
       <section class="section-card" aria-labelledby="allergies-heading">
         <div class="section-heading"><span class="section-icon" aria-hidden="true">⚠</span><h2 id="allergies-heading">Allergies</h2></div>
         <div class="section-content"><ul id="allergies" class="record-list"></ul></div>
       </section>
       <p class="muted" style="margin:.75rem 0">A section may show no returned records or may be unavailable if the health system could not provide it. An empty result does not confirm that no health information exists.</p>
-      <p class="eyebrow" style="margin:1.5rem 0 .65rem">Clinical Records</p>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Problems</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>Medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>Immunizations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Labs &amp; Observations</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
+      <div class="records-heading"><h2>Explore your health information</h2><p>Open a section to see the details and dates recorded in your health history.</p></div>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
+      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
-        <div class="section-content"><p>Choose which parts of your health summary to include, then create a secure SMART Health Link or QR code to share with a healthcare professional.</p><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+        <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p></div><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
           <p class="expiry-note">The expiry is included in the SMART Health Link as a reminder for receiving apps. This demo hosting service may not automatically block access after the selected time.</p>
           <fieldset class="share-selection"><legend>Information to share</legend>
@@ -303,6 +363,56 @@
       fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine, data.sectionStatus.medications);
       fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); }, data.sectionStatus.immunizations);
       fillList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), resultLine, data.sectionStatus.results);
+      renderDashboard(data);
+    }
+
+    function renderDashboard(data) {
+      [
+        ["results", data.results, data.sectionStatus.results],
+        ["medications", data.medications, data.sectionStatus.medications],
+        ["immunizations", data.immunizations, data.sectionStatus.immunizations],
+        ["allergies", data.allergies, data.sectionStatus.allergies]
+      ].forEach(function (entry) {
+        var count = document.getElementById("count-" + entry[0]);
+        if (entry[2] === "unavailable") count.textContent = "—";
+        else count.textContent = String(entry[1].length);
+      });
+
+      var list = document.getElementById("latest-results");
+      list.textContent = "";
+      if (data.sectionStatus.results === "unavailable") {
+        var unavailable = document.createElement("li");
+        unavailable.className = "muted";
+        unavailable.textContent = "Lab results could not be loaded. This does not mean there are no results.";
+        list.appendChild(unavailable);
+        return;
+      }
+      var latest = sortByMostRecent(data.results, function (item) {
+        return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued;
+      }).slice(0, 3);
+      if (!latest.length) {
+        var empty = document.createElement("li");
+        empty.className = "muted";
+        empty.textContent = "No lab results were returned by the health record.";
+        list.appendChild(empty);
+        return;
+      }
+      latest.forEach(function (item) {
+        var content = resultLine(item);
+        var li = document.createElement("li");
+        var row = document.createElement("div");
+        row.className = "latest-result-row";
+        var left = document.createElement("div");
+        var name = document.createElement("strong");
+        name.textContent = content.name || "Unnamed result";
+        var date = document.createElement("small");
+        date.textContent = (content.dateLabel || "Date") + ": " + (content.date || "Date not recorded");
+        left.appendChild(name);
+        left.appendChild(date);
+        row.appendChild(left);
+        li.appendChild(row);
+        list.appendChild(li);
+      });
     }
 
     // Sort newest first; records without a usable date stay at the bottom.
