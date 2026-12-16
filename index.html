@@ -148,6 +148,32 @@
     .lab-explanation { color:var(--muted); font-size:.85rem; margin:.45rem 0 0; }
     @media(max-width:520px) { .lab-card-top { display:block; } .lab-date { text-align:left; margin-top:.15rem; } }
 
+    /* Accessibility and readability improvements */
+    body { font-size:16px; }
+    button, a, input, select, textarea, summary { -webkit-tap-highlight-color:transparent; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, summary:focus-visible {
+      outline:3px solid #d18a27; outline-offset:3px;
+    }
+    .muted, .record-detail, .record-date, .timeline-date, .lab-date,
+    .lab-range-note, .lab-explanation, .dashboard-subtitle { color:#526967; }
+    .lab-status { font-size:.82rem; }
+    .lab-plain-language { margin:.55rem 0 0; color:#345550; font-size:.92rem; }
+    .lab-context-note { margin:.65rem 0 0; padding:.65rem .75rem; background:#f3f7f5; border-left:3px solid #8baea1; border-radius:.35rem; color:#405b56; font-size:.84rem; }
+    .share-how-it-works { margin:.75rem 0 0; padding:.8rem 1rem; background:#f7faf8; border-radius:.65rem; color:#405b56; font-size:.9rem; }
+    .share-how-it-works ol { margin:.35rem 0 0; padding-left:1.25rem; }
+    .section-content, .dashboard-panel { line-height:1.6; }
+    @media(max-width:520px) {
+      .patient-nav a { min-height:44px; display:flex; align-items:center; justify-content:center; }
+      .primary-button, .secondary-button { min-height:44px; }
+      .share-actions > button { width:100%; justify-content:center; }
+      .share-actions #share-status { flex-basis:100%; }
+      .timeline-row { gap:.35rem; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -187,7 +213,7 @@
       </section>
       <section class="dashboard-panel" aria-labelledby="latest-heading">
         <h2 id="latest-heading">Your latest lab results</h2>
-        <p class="lab-range-note">If a result does not include its own range, this page may show a general adult reference range based on available patient details. These are educational estimates, may differ from the testing laboratory, and are not used for patients under 18.</p>
+        <p class="lab-range-note">Reference ranges are guides, not diagnoses. Your result should be interpreted with your health history, symptoms, and the laboratory’s own guidance. If a lab-specific range is available, it is shown first; otherwise, a general adult estimate may be shown for some tests. These estimates may not fit every person and are not shown for anyone under 18.</p>
         <ul id="latest-results" class="latest-list"><li class="muted">Loading your results…</li></ul>
       </section>
       <section class="section-card" aria-labelledby="allergies-heading">
@@ -201,7 +227,7 @@
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><p class="muted">You can download the lab records currently loaded for this patient to help build a more complete reference-range catalog.</p><div class="share-actions" style="margin:.75rem 0"><button id="download-lab-inventory" class="secondary-button" type="button">Download Lab Inventory</button><span id="lab-inventory-status" class="muted" aria-live="polite"></span></div><ul id="results" class="record-list"></ul></div></details>
       <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
-        <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p></div><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+        <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p><div class="share-how-it-works"><strong>What happens when you share?</strong><ol><li>Your patient details are included automatically. You choose which other sections to add.</li><li>Review the preview before creating the link.</li><li>The selected summary is encrypted and placed on a demonstration sharing service. Your recipient opens the link or scans the QR code in a compatible viewer to read the summary.</li></ol></div></div><p class="muted">Important: This project uses synthetic sandbox data and a public demonstration sharing service, not a production medical-record system. Anyone with the link or QR code may be able to access the summary. Share it only with a trusted recipient. The expiry setting is a reminder and may not stop access after that time.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
           <p class="expiry-note">The expiry is included in the SMART Health Link as a reminder for receiving apps. This demo hosting service may not automatically block access after the selected time.</p>
           <fieldset class="share-selection"><legend>Information to share</legend>
@@ -485,7 +511,7 @@
       if (data.sectionStatus.results === "unavailable") {
         var unavailable = document.createElement("li");
         unavailable.className = "muted";
-        unavailable.textContent = "Lab results could not be loaded. This does not mean there are no results.";
+        unavailable.textContent = "We couldn’t load your lab results right now. Try again later. This does not mean there are no results.";
         list.appendChild(unavailable);
         return;
       }
@@ -495,7 +521,7 @@
       if (!latest.length) {
         var empty = document.createElement("li");
         empty.className = "muted";
-        empty.textContent = "No lab results were returned by the health record.";
+        empty.textContent = "No lab results were included in the records returned for this visit.";
         list.appendChild(empty);
         return;
       }
@@ -609,6 +635,36 @@
       return "Within the reference range";
     }
 
+    // Short, plain-language descriptions for common lab tests. These explain the test,
+    // not what an individual result means or what treatment a person needs.
+    function patientLabExplanation(item) {
+      var coding = item.code && item.code.coding || [];
+      var code = (coding.filter(function (entry) { return entry.system === "http://loinc.org"; })[0] || {}).code || "";
+      var explanations = {
+        "2571-8": "Triglycerides are a type of fat in your blood. The level can be affected by meals, medicines, and overall health.",
+        "2085-9": "HDL is often called “good” cholesterol because it helps carry cholesterol away from the bloodstream.",
+        "18262-6": "LDL is often called “bad” cholesterol because higher levels can contribute to plaque buildup in arteries.",
+        "21000-5": "RDW-SD describes how much your red blood cells vary in size. It is interpreted along with other blood count results.",
+        "777-3": "Platelets are blood cells that help your blood form clots and stop bleeding.",
+        "785-6": "MCH estimates the average amount of hemoglobin, the oxygen-carrying protein, in each red blood cell.",
+        "32623-1": "MPV estimates the average size of your platelets. It is usually considered with the platelet count.",
+        "32207-3": "PDW describes variation in platelet size. Its meaning depends on the rest of your blood count and the laboratory method.",
+        "39156-5": "BMI is a screening measure based on height and weight. It is not a direct measurement of body fat or a diagnosis.",
+        "8302-2": "Height is one measurement used to understand growth and calculate body mass index (BMI).",
+        "29463-7": "Weight is one measurement used to follow changes over time and calculate body mass index (BMI).",
+        "55284-4": "This blood pressure record may include the top number (systolic) and bottom number (diastolic).",
+        "8480-6": "Systolic blood pressure is the pressure in your arteries when your heart beats.",
+        "8462-4": "Diastolic blood pressure is the pressure in your arteries between heartbeats.",
+        "4548-4": "Hemoglobin A1c estimates your average blood sugar over roughly the past 2 to 3 months.",
+        "2345-7": "This blood glucose test measures the amount of sugar in your blood at the time of the test.",
+        "2093-3": "Total cholesterol measures the overall amount of cholesterol in your blood.",
+        "2160-0": "Creatinine is a waste product filtered by your kidneys. It is one measure used to assess kidney function.",
+        "718-7": "Hemoglobin is the protein in red blood cells that carries oxygen around your body.",
+        "6690-2": "White blood cells help your body fight infections and respond to other conditions."
+      };
+      return explanations[code] || "";
+    }
+
     function buildObservationCard(item, patient) {
       var card = document.createElement("article");
       card.className = "lab-card";
@@ -624,6 +680,14 @@
       top.appendChild(name);
       top.appendChild(date);
       card.appendChild(top);
+
+      var explanation = patientLabExplanation(item);
+      if (explanation) {
+        var plainLanguage = document.createElement("p");
+        plainLanguage.className = "lab-plain-language";
+        plainLanguage.textContent = explanation;
+        card.appendChild(plainLanguage);
+      }
 
       var quantity = usDisplayQuantity(item);
       var valueLine = document.createElement("div");
@@ -645,7 +709,8 @@
       if (status) {
         var badge = document.createElement("span");
         badge.className = "lab-status" + (status === "Within the reference range" ? "" : " outside");
-        badge.textContent = status;
+        badge.textContent = status === "Within the reference range" ? "Within this range" :
+          (status === "Below the reference range" ? "Below this range" : "Above this range");
         card.appendChild(badge);
       }
       if (range && Number.isFinite(range.lowRaw) && Number.isFinite(range.highRaw) && range.highRaw > range.lowRaw) {
@@ -674,6 +739,12 @@
         sourceNote.className = "lab-range-note";
         sourceNote.textContent = range.source || "Reference range";
         card.appendChild(sourceNote);
+        var context = document.createElement("p");
+        context.className = "lab-context-note";
+        context.textContent = range.source === "General adult reference range"
+          ? "This is a general adult estimate, not a personalized target. Reference values vary by laboratory and individual. A result outside this range does not by itself diagnose a condition."
+          : "This range was supplied with the lab result. A result outside it does not by itself diagnose a condition; discuss questions with your healthcare professional.";
+        card.appendChild(context);
       } else if (range && range.text) {
         var rangeNote = document.createElement("p");
         rangeNote.className = "lab-range-note";
@@ -682,7 +753,7 @@
       } else {
         var noRange = document.createElement("p");
         noRange.className = "lab-range-note";
-        noRange.textContent = "A lab-specific or supported age-appropriate reference range is not available for this result.";
+        noRange.textContent = "A reference range was not included or is not available for this result. Without one, this page cannot label the result as high, low, or within range.";
         card.appendChild(noRange);
       }
       if (item.note && item.note.length) {
@@ -699,13 +770,13 @@
       list.textContent = "";
       if (status === "unavailable") {
         var unavailable = document.createElement("li");
-        unavailable.textContent = "These results could not be loaded. This does not mean there are no results.";
+        unavailable.textContent = "We couldn’t load these results right now. Try again later. This does not mean there are no results.";
         list.appendChild(unavailable);
         return;
       }
       if (!items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "No lab results or measurements were returned by the health record.";
+        empty.textContent = "No lab results or measurements were included in the records returned for this visit. This does not mean you have never had testing.";
         list.appendChild(empty);
         return;
       }
@@ -764,13 +835,13 @@
       if (hasUnavailable) {
         var notice = document.createElement("li");
         notice.className = "muted";
-        notice.textContent = "Some health record sections could not be loaded, so this timeline may be incomplete.";
+        notice.textContent = "Some parts of your health history could not be loaded, so this timeline may be incomplete.";
         list.appendChild(notice);
       }
       if (!events.length) {
         var empty = document.createElement("li");
         empty.className = "muted";
-        empty.textContent = "No dated health records were returned for the available sections.";
+        empty.textContent = "No health history items were returned for the sections that loaded.";
         list.appendChild(empty);
         return;
       }
@@ -818,13 +889,19 @@
       list.textContent = "";
       if (status === "unavailable") {
         var unavailable = document.createElement("li");
-        unavailable.textContent = "This information could not be loaded. Please try again later. This does not mean there are no records.";
+        unavailable.textContent = "We couldn’t load this section right now. Try again later or ask your healthcare team for this information. It does not mean there are no records.";
         list.appendChild(unavailable);
         return;
       }
       if (!items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "No records were returned by the health record for this section. This does not confirm that no conditions, allergies, medications, or other information exist.";
+        var emptyMessages = {
+          problems: "No health concerns were included in the records returned here. This does not confirm that you have no health conditions.",
+          allergies: "No allergy information was included in the records returned here. This does not confirm that you have no allergies.",
+          medications: "No medication records were included in the records returned here. Check with your care team or pharmacy if you need a current medication list.",
+          immunizations: "No vaccination records were included in the records returned here. This does not confirm that you have not received vaccinations."
+        };
+        empty.textContent = emptyMessages[id] || "No information for this section was included in the records returned here. This does not confirm that no records exist.";
         list.appendChild(empty);
         return;
       }
