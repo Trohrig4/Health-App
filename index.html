@@ -116,9 +116,8 @@
     .patient-nav { display:flex; gap:.45rem; flex-wrap:wrap; margin:0 0 1.1rem; padding:.45rem; background:#eaf2ee; border:1px solid #dce9e2; border-radius:.85rem; }
     .patient-nav a { color:#315c55; text-decoration:none; font-weight:650; font-size:.9rem; padding:.6rem .9rem; border-radius:.6rem; }
     .patient-nav a:hover,.patient-nav a:focus { background:#fff; color:#145c51; outline-offset:2px; }
-    .timeline-panel { margin-top:1.2rem; scroll-margin-top:1rem; }
-    .timeline-heading h2 { margin:0; }
-    .timeline-heading p { margin:.2rem 0 .9rem; font-size:.9rem; }
+    .timeline-card { margin-top:1.2rem; scroll-margin-top:1rem; }
+    .timeline-heading p { margin:0 0 .9rem; font-size:.9rem; }
     .timeline-list { list-style:none; margin:0; padding:0; }
     .timeline-list li { padding:.85rem 0; border-top:1px solid #edf2ef; }
     .timeline-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(10rem,auto); gap:1rem; align-items:center; }
@@ -202,12 +201,13 @@
         </div>
       </details>
 
-      <section id="health-timeline" class="dashboard-panel timeline-panel" aria-labelledby="timeline-heading">
-        <div class="timeline-heading">
-          <div><h2 id="timeline-heading">Your health timeline</h2><p class="muted">A chronological view of the dates in your health record, newest first.</p></div>
+      <details id="health-timeline" class="section-card timeline-card">
+        <summary><span class="summary-label"><span class="section-icon" aria-hidden="true">◷</span>Your health timeline</span></summary>
+        <div class="section-content">
+          <div class="timeline-heading"><p class="muted">A chronological view of the dates in your health record, newest first.</p></div>
+          <ol id="timeline-list" class="timeline-list"><li class="muted">Loading your health history…</li></ol>
         </div>
-        <ol id="timeline-list" class="timeline-list"><li class="muted">Loading your health history…</li></ol>
-      </section>
+      </details>
       <a href="./" id="sign-out" class="signout">Sign out</a>
     </section>
     <p id="error" class="error" hidden></p>
