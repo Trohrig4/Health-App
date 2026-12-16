@@ -46,6 +46,10 @@
     .summary-label { display:flex; align-items:center; gap:.7rem; }
     .section-icon { width:2rem; height:2rem; display:grid; place-items:center; border-radius:.6rem; background:#edf4f8; color:var(--brand); }
     .share-actions { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+    .share-selection { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.75rem; margin:1rem 0; padding:1rem; border:1px solid var(--line); border-radius:.65rem; }
+    .share-selection legend { padding:0 .35rem; font-weight:650; }
+    .share-selection label { display:flex; align-items:center; gap:.55rem; padding:.55rem .65rem; background:#f5f8fa; border-radius:.45rem; cursor:pointer; }
+    .share-selection input { accent-color:var(--brand); width:1rem; height:1rem; }
     textarea { width:100%; min-height:6rem; margin-top:.75rem; padding:.7rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
     #qr { display:none; margin-top:.75rem; }
     .error { color:#a32626; background:#fff0f0; border:1px solid #f0cccc; border-radius:.6rem; padding:.8rem 1rem; }
@@ -78,7 +82,14 @@
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>Immunizations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Labs &amp; Observations</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
-        <div class="section-content"><p>Share a copy of your health summary with a healthcare professional using a secure SMART Health Link or QR code.</p><p class="muted">The summary includes your patient information, problems, allergies, medications, immunizations, and available lab results and observations. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+        <div class="section-content"><p>Choose which parts of your health summary to include, then create a secure SMART Health Link or QR code to share with a healthcare professional.</p><p class="muted">Your patient information is always included. You control which clinical sections are added. This demo uses synthetic sandbox data and a public demonstration sharing service. Anyone you share the link or QR code with may be able to access the summary, so only share it with someone you trust.</p>
+          <fieldset class="share-selection"><legend>Information to share</legend>
+            <label><input type="checkbox" id="share-problems" checked> Problems</label>
+            <label><input type="checkbox" id="share-allergies" checked> Allergies</label>
+            <label><input type="checkbox" id="share-medications" checked> Medications</label>
+            <label><input type="checkbox" id="share-immunizations" checked> Immunizations</label>
+            <label><input type="checkbox" id="share-results" checked> Labs &amp; Observations</label>
+          </fieldset>
           <div class="share-actions"><button id="share" class="primary-button" type="button">Create my health sharing link</button><span id="share-status" class="muted"></span></div>
           <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
         </div>
@@ -106,7 +117,14 @@
     });
 
     document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
+      var selection = {
+        problems: document.getElementById("share-problems").checked,
+        allergies: document.getElementById("share-allergies").checked,
+        medications: document.getElementById("share-medications").checked,
+        immunizations: document.getElementById("share-immunizations").checked,
+        results: document.getElementById("share-results").checked
+      };
+      createHealthLink(summary, selection).catch(function (error) {
         document.getElementById("share-status").textContent = error.message || String(error);
       });
     });
@@ -216,11 +234,11 @@
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
     // then put that short manifest URL in the link. Spec:
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
+    async function createHealthLink(data, selection) {
       var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
+      status.textContent = "Encrypting your selected information…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
+      var bundle = ipsBundle(data, selection);
       var keyBytes = crypto.getRandomValues(new Uint8Array(32));
       var key = base64url(keyBytes);
       var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
@@ -272,14 +290,14 @@
       });
     }
 
-    function ipsBundle(data) {
+    function ipsBundle(data, selection) {
       var patient = data.patient;
       var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
+      var problems = selection.problems ? data.problems.map(entry) : [];
+      var allergies = selection.allergies ? data.allergies.map(entry) : [];
+      var medications = selection.medications ? data.medications.map(entry) : [];
+      var immunizations = selection.immunizations ? data.immunizations.map(entry) : [];
+      var results = selection.results ? data.results.map(entry) : [];
       entries = entries.concat(problems, allergies, medications, immunizations, results);
 
       var composition = {
