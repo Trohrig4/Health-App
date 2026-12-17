@@ -226,6 +226,16 @@ This is a chronological record reconstructed from the repository's Git commit hi
 - **Testing:** Static source review completed; browser testing is pending user confirmation.
 
 
+
+### 49. Add search across loaded patient health records — 2026-12-16
+- **Commit:** [c2f3c63](https://github.com/Trohrig4/Health-App/commit/c2f3c63da1062074d7de5b538058dbd1ba76efbb)
+- Added a patient-facing search field covering health concerns, allergies, medications, vaccinations, lab results, and measurements.
+- Search filters the records already loaded for the signed-in patient; it does not issue additional FHIR requests.
+- Results are sorted newest first when dates are available and retain record type, details, and dates.
+- Clearly reports when some record sections were unavailable, so missing results are not mistaken for an empty health history.
+- **Testing:** JavaScript parse check and static source review passed; browser testing is pending user confirmation.
+
+
 ---
 
 ## Current implementation summary
@@ -237,6 +247,7 @@ At the time this history was written, the project is a patient-facing SMART on F
 - A patient dashboard, records sections, navigation, and expandable health timeline.
 - Patient-friendly lab cards with results, units, dates, and plain-language test explanations; supported U.S. unit conversions. Reference ranges are not displayed.
 - Dashboard overview counts for labs, medications, vaccinations, allergies, and health concerns; current-visit retrieval timestamp; quick links to records, timeline, and sharing.
+- Search across loaded health concerns, allergies, medications, vaccinations, lab results, and measurements.
 - Separate handling for empty and unavailable data.
 - Patient-controlled selection and preview of sections for sharing.
 - Encrypted SMART Health Link and QR-code creation using a public demonstration hosting/viewer service.
