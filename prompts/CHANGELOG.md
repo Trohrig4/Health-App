@@ -330,3 +330,9 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Updated the signed-out welcome panel in `index.html` and applied a consistent sage, teal, warm off-white, and white palette across the patient dashboard and record sections.
 - No FHIR requests, resource handling, sharing behavior, or authentication logic were intentionally changed.
 - **Testing:** Inline JavaScript syntax and static checks are being completed; browser testing is pending user confirmation.
+
+
+### 59. Switch patient portal to a friendly blue color palette — 2026-12-16
+- **Code changes:** Updated the sign-in screen and patient dashboard to use deep navy, medium blue, pale blue, warm white, and muted slate-blue tones. Updated navigation, buttons, cards, icons, and welcome backgrounds for a consistent patient-friendly appearance.
+- Preserved the SMART authorization settings and all existing patient dashboard, FHIR, timeline, lab chart, medication, and sharing behavior.
+- **Testing:** Inline JavaScript syntax and static checks passed; browser testing is pending user confirmation.
