@@ -30,6 +30,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Display only the signed-in patient.
 - Keep the current patient dashboard and navigation.
 - Keep Problems, Allergies, Medications, Immunizations, Labs & Observations, and the expandable Health Timeline.
+- Keep the patient-facing search across already-loaded health records; do not add extra FHIR requests solely for local search.
 - Show record dates when supplied, with dates aligned on the right where the layout supports it.
 - Sort dated records newest to oldest; put undated records after dated records.
 - Round displayed numeric results to two decimal places.
