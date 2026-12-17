@@ -57,6 +57,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Keep the experience patient-first, welcoming, calm, and easy to understand rather than resembling a clinical provider workstation.
 - Use the shared friendly blue palette established in the sign-in and dashboard redesign: deep navy, medium blue accents, pale blue surfaces, warm white, and muted slate-blue text. Maintain readable contrast and visible keyboard focus.
 - Keep the sign-in transition reassuring and explain that authentication takes place through the healthcare system; do not imply the app collects or stores the patient's password.
+- Show the welcome message before starting SMART authorization. Begin the redirect to the healthcare system only after the patient activates the explicit “Continue to secure sign-in” button; keep the button keyboard-accessible and show a clear connecting/error status.
 - Preserve the SMART authorization flow and all existing app functionality during visual changes.
 
 ## Workflow expectations
