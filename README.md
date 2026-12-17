@@ -15,14 +15,16 @@ The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a s
 
 You do not need to install software or enter a client secret to try the deployed app.
 
-1. Open the [SMART Patient App sign-in page](https://trohrig4.github.io/Health-App/launch.html).
-2. The app starts a **patient standalone launch** against the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/).
-3. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
-4. The sandbox sends you back to the app at `index.html`.
-5. After sign-in, the app should show the patient's name and basic information, followed by Allergies and the Clinical Records sections.
-6. Open Problems, Medications, Immunizations, and Labs & Observations to view the returned records.
-7. To try sharing, open **Share My Health Information**, choose the sections to include, select an expiry reminder, and choose **Preview what I'll share**. Then select **Create my health sharing link**. The app should display a link and QR code.
-8. Open the generated link or scan the QR code to see the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
+1. Open the [SMART Patient App welcome page](https://trohrig4.github.io/Health-App/launch.html).
+2. Read the welcome message, then select **Continue to secure sign-in**. The app does not start authorization until you click this button.
+3. The app starts a **patient standalone launch** against the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/).
+4. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
+5. The sandbox sends you back to the app at `index.html`.
+6. After sign-in, the app should show the patient's name and health dashboard.
+7. Use the top navigation to open Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share.
+8. In Lab results, review individual results and any available lab-history charts. A chart needs at least two dated numeric results for the same test.
+9. To try sharing, open **Share My Health Information**, choose the sections to include, select an expiry reminder, and choose **Preview what I'll share**. Then select **Create my health sharing link**. The app should display a link and QR code.
+10. Open the generated link or scan the QR code to see the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
 
 **Launch settings used by the app**
 
@@ -123,18 +125,20 @@ The redirect URI is `index.html` (the full website address appears in the launch
 
 ### Starting and completing authorization
 
-In `launch.html`, the app calls:
+In `launch.html`, the welcome page displays a **Continue to secure sign-in** button. The app attaches the authorization call to that button's click event:
 
 ```javascript
-FHIR.oauth2.authorize({
-  clientId: "my_web_app",
-  scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-  redirectUri: "index.html",
-  iss: sandboxIss
+continueButton.addEventListener("click", function () {
+  FHIR.oauth2.authorize({
+    clientId: "my_web_app",
+    scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
+    redirectUri: "index.html",
+    iss: sandboxIss
+  });
 });
 ```
 
-This function starts sign-in and sends the browser to the sandbox. The patient signs in and approves the requested permissions. The sandbox then sends the browser back to `index.html` with a temporary authorization code. The code is part of the sign-in process; it is not the same as the access token used for FHIR requests.
+This means opening the welcome page alone does not redirect the patient. The SMART authorization process starts only after the patient chooses to continue. The page then shows a connecting status while the browser is sent to the sandbox. The patient signs in and approves the requested permissions. The sandbox then sends the browser back to `index.html` with a temporary authorization code. The code is part of the sign-in process; it is not the same as the access token used for FHIR requests.
 
 In `index.html`, the app calls:
 
@@ -151,7 +155,10 @@ When `FHIR.oauth2.ready()` runs, the `fhirclient` library finishes the authoriza
 ## Requirement 4: Accurate and understandable information
 
 The app aims to make health information easier for patients to find and understand:
-- Results and other records are organized into clearly named sections.
+- Results and other records are organized into clearly named sections and can be opened from the top navigation.
+- The health timeline brings available record types together in date order.
+- Medication details such as status, dose, route, schedule, prescriber, dates, and refills are shown when the FHIR record supplies them.
+- Lab-history charts show repeated numeric results over time when at least two dated results are available for the same test.
 - Dates appear beside records when the source includes a date.
 - Dated records are shown from newest to oldest.
 - Some familiar measurements are converted to U.S. units when the test and original unit are recognized. If the app cannot safely identify a conversion, it leaves the original unit unchanged.
@@ -200,7 +207,7 @@ When the patient creates a link, the app:
 
 A healthcare professional who receives the link or scans the QR code can open the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html). This may reduce repeated intake questions and manual typing because the patient can share selected information that is already in the electronic record, rather than having to remember or write it all down again.
 
-**What works now:** Section selection, preview, encrypted upload, SMART Health Link creation, QR display, and opening the link in the demonstration viewer.
+**What works now:** Section selection, preview, encrypted upload, SMART Health Link creation, QR display, and opening the link in the demonstration viewer. The Share section also shows a session-only history of successful link creations (up to 20 entries). It records the creation time and selected sections, not the actual link or health information, and clears when the patient signs out or ends the browser session.
 
 **Planned improvements:** Use a production-grade hosting service with verified expiration enforcement and revocation, improve recipient-side compatibility and testing, and expand validation of the generated IPS document. The current public demo service should not be treated as a production secure exchange.
 
@@ -210,7 +217,7 @@ A healthcare professional who receives the link or scans the QR code can open th
 
 | File | Purpose |
 | --- | --- |
-| `launch.html` | Starts patient standalone SMART authorization. |
+| `launch.html` | Displays the welcome screen and starts patient standalone SMART authorization after the patient selects **Continue to secure sign-in**. |
 | `index.html` | Receives the authorization response, retrieves FHIR data, displays the patient summary, and creates share links/QR codes. |
 | `health.html` | Simple static hosting check. |
 | `.nojekyll` | Helps GitHub Pages serve the repository files as-is. |
