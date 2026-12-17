@@ -336,3 +336,12 @@ At the time this history was written, the project is a patient-facing SMART on F
 - **Code changes:** Updated the sign-in screen and patient dashboard to use deep navy, medium blue, pale blue, warm white, and muted slate-blue tones. Updated navigation, buttons, cards, icons, and welcome backgrounds for a consistent patient-friendly appearance.
 - Preserved the SMART authorization settings and all existing patient dashboard, FHIR, timeline, lab chart, medication, and sharing behavior.
 - **Testing:** Inline JavaScript syntax and static checks passed; browser testing is pending user confirmation.
+
+
+### 60. Require patient action before starting secure sign-in — 2026-12-16
+- **Code commit:** [17b2440](https://github.com/Trohrig4/Health-App/commit/17b2440f6aabd2bb27ffcdffd59235c4e03e3e1a)
+- Changed `launch.html` so the welcome screen remains visible until the patient selects **Continue to secure sign-in**.
+- SMART authorization, patient standalone launch, existing scopes, sandbox issuer, and redirect URI are preserved; authorization now begins from the button click instead of automatically on page load.
+- Added a connecting status, disabled button while redirecting, and a retry option if authorization fails.
+- Updated project instructions to preserve this patient-controlled welcome-to-sign-in flow.
+- **Testing:** Source-level checks completed; live browser testing is pending user confirmation.
