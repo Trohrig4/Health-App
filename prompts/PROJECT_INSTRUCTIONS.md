@@ -30,6 +30,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Display only the signed-in patient.
 - Keep the current patient dashboard and navigation.
 - Keep the top navigation as the primary way to open Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share; links to expandable sections should open them automatically.
+- Include a patient-friendly Medical glossary in the top navigation. Keep definitions grouped by lab results and measurements, medications, and health record terms. Explain terminology in plain language without interpreting an individual's results or giving diagnosis/treatment advice. Keep it separate from record search and do not add FHIR requests for glossary content.
 - Do not add a separate dashboard quick-actions box unless the user asks for it.
 - Do not add a patient-facing search feature across health records unless the user explicitly asks to restore it.
 - Keep Problems, Allergies, Medications, Immunizations, Labs & Observations, and the expandable Health Timeline.
