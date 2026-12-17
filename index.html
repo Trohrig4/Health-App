@@ -90,6 +90,10 @@
     .overview-card strong { display:block; font-size:.92rem; }
     .overview-count { display:block; font-size:1.55rem; font-weight:750; line-height:1.25; margin:.2rem 0; }
     .overview-card small { color:var(--muted); }
+    .data-refreshed { margin:.35rem 0 1rem; color:var(--muted); font-size:.84rem; }
+    .quick-actions { margin-top:.75rem; }
+    .quick-action-links { display:flex; flex-wrap:wrap; gap:.65rem; }
+    .quick-action-links a { text-decoration:none; }
     .dashboard-panel { background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1.15rem 1.25rem; margin:1rem 0; }
     .dashboard-panel h2 { margin-bottom:.8rem; }
     .latest-list { list-style:none; margin:0; padding:0; }
@@ -201,6 +205,16 @@
         <div class="overview-card"><span class="overview-icon" aria-hidden="true">＋</span><strong>Medications</strong><span class="overview-count" id="count-medications">—</span><small>Records available</small></div>
         <div class="overview-card"><span class="overview-icon" aria-hidden="true">♧</span><strong>Vaccinations</strong><span class="overview-count" id="count-immunizations">—</span><small>Records available</small></div>
         <div class="overview-card"><span class="overview-icon" aria-hidden="true">⚠</span><strong>Allergies</strong><span class="overview-count" id="count-allergies">—</span><small>Records available</small></div>
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">▤</span><strong>Health concerns</strong><span class="overview-count" id="count-problems">—</span><small>Records available</small></div>
+      </section>
+      <p id="data-refreshed" class="data-refreshed" role="status">Information retrieval time will appear here after your records load.</p>
+      <section class="dashboard-panel quick-actions" aria-label="Quick actions">
+        <h2>What would you like to do?</h2>
+        <div class="quick-action-links">
+          <a class="secondary-button" href="#records-start">View my records</a>
+          <a class="secondary-button" href="#health-timeline">Explore my timeline</a>
+          <a class="primary-button" href="#share-start">Share my information</a>
+        </div>
       </section>
       <section class="dashboard-panel" aria-labelledby="latest-heading">
         <h2 id="latest-heading">Your latest lab results</h2>
@@ -445,8 +459,15 @@
     }
 
     function renderDashboard(data) {
+      var refreshed = document.getElementById("data-refreshed");
+      if (refreshed) {
+        refreshed.textContent = "Information retrieved during this visit: " +
+          new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) +
+          ". This is when the app loaded the records, not necessarily when your health system last updated them.";
+      }
       [
         ["results", data.results, data.sectionStatus.results],
+        ["problems", data.problems, data.sectionStatus.problems],
         ["medications", data.medications, data.sectionStatus.medications],
         ["immunizations", data.immunizations, data.sectionStatus.immunizations],
         ["allergies", data.allergies, data.sectionStatus.allergies]
