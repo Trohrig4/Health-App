@@ -260,3 +260,12 @@ At the time this history was written, the project is a patient-facing SMART on F
 - The sharing host is a public demonstration service. Anyone with a generated link/QR may be able to access the summary.
 - The expiry selection is a reminder in the link payload; the demo host may not enforce expiry or revoke access.
 - Do not claim browser testing for changes unless the user has tested them. Several changes were confirmed by the user, while other recent changes were only statically checked.
+
+
+### 50. Replace the dashboard quick-actions box with full section navigation — 2026-12-16
+- **Commit:** [58937d8](https://github.com/Trohrig4/Health-App/commit/58937d8321fd50c67f34f936e78cd0d8367ff6a7)
+- Removed the “What would you like to do?” quick-actions panel from the home dashboard.
+- Expanded the top navigation to include Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Search, Timeline, and Share.
+- Added section targets so navigation jumps to each area; expandable health sections and the Share panel open when selected.
+- Preserved the dashboard content, record retrieval, search behavior, timeline, and sharing workflow.
+- **Testing:** All navigation links were checked against existing page IDs and the inline JavaScript parse check passed. Browser testing is pending user confirmation.
