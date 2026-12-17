@@ -209,7 +209,13 @@ A healthcare professional who receives the link or scans the QR code can open th
 
 **What works now:** Section selection, preview, encrypted upload, SMART Health Link creation, QR display, and opening the link in the demonstration viewer. The Share section also shows a session-only history of successful link creations (up to 20 entries). It records the creation time and selected sections, not the actual link or health information, and clears when the patient signs out or ends the browser session.
 
-**Planned improvements:** Use a production-grade hosting service with verified expiration enforcement and revocation, improve recipient-side compatibility and testing, and expand validation of the generated IPS document. The current public demo service should not be treated as a production secure exchange.
+**Ideas for future improvements:**
+
+- **Make shared links safer:** Move from the public demo hosting service to a more reliable service designed for sharing health information. The new service should be able to make links stop working when they expire and let the patient turn off a link when it is no longer needed.
+- **Make sharing easier for healthcare professionals:** Test the link and QR code with more compatible apps and viewers so recipients have a better chance of opening the summary without extra steps.
+- **Check the summary more thoroughly:** Add more checks to make sure the health information is organized correctly and follows the International Patient Summary (IPS) format before it is shared.
+
+These are future goals, not features that are currently available. Until they are completed and tested, this project should only be used with synthetic demonstration data—not real patient information.
 
 ---
 
