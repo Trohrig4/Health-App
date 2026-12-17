@@ -275,3 +275,12 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Removed the patient-facing search panel, its search navigation link, styling, event listener, and search-results function.
 - Kept the individual health record sections, dashboard overview, navigation to each section, timeline, and sharing workflow.
 - **Testing:** Static source review completed; browser testing is pending user confirmation.
+
+
+### 52. Add patient lab history trend charts — 2026-12-16
+- **Commit:** [8cb1e55](https://github.com/Trohrig4/Health-App/commit/8cb1e553c0c3731f6ac30401556eb87d55d36467)
+- Added an accessible trend-chart area inside Lab results & measurements.
+- Groups repeated numeric Observation results by LOINC test (or test name when no LOINC code is available) and displayed unit; only groups with at least two dated values are charted.
+- Plots measurements oldest to newest, uses the app's existing U.S. unit conversions and two-decimal display, and lists the plotted date/value pairs below the chart.
+- Keeps individual lab cards unchanged and does not add reference ranges or additional FHIR requests. If data is unavailable or there are not enough repeated results, the chart area explains why.
+- **Testing:** Inline JavaScript syntax and static markup/function checks passed; browser testing is pending user confirmation.
