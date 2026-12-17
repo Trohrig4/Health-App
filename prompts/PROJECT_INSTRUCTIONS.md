@@ -35,6 +35,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Keep Problems, Allergies, Medications, Immunizations, Labs & Observations, and the expandable Health Timeline.
 - In Labs & Observations, show a trend chart only when at least two dated numeric results for the same test and displayed unit are available. Sort chart points oldest to newest, use supported U.S. unit conversions, and keep the individual result cards visible. Do not invent missing values or reference ranges.
 - Show record dates when supplied, with dates aligned on the right where the layout supports it.
+- Medication cards should show available MedicationRequest status, dosage instructions or dose, route, frequency/schedule, as-needed directions, prescriber, start/end dates, and allowed refills. Omit fields not supplied by FHIR; never infer medication instructions. Keep medication data read-only.
 - Sort dated records newest to oldest; put undated records after dated records.
 - Round displayed numeric results to two decimal places.
 - Convert supported lab and observation values to U.S. units only when both the test code and source unit are recognized. Otherwise preserve the source value and unit.
