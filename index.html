@@ -91,6 +91,18 @@
     .overview-count { display:block; font-size:1.55rem; font-weight:750; line-height:1.25; margin:.2rem 0; }
     .overview-card small { color:var(--muted); }
     .data-refreshed { margin:.35rem 0 1rem; color:var(--muted); font-size:.84rem; }
+    .lab-history-panel { margin:0 0 1rem; padding:1rem; border:1px solid var(--line); border-radius:.8rem; background:#f9fbfa; }
+    .lab-history-panel h3 { margin:0 0 .35rem; font-size:1rem; }
+    .lab-history-note { margin:.25rem 0 .8rem; color:var(--muted); font-size:.85rem; }
+    .lab-history-select { width:100%; max-width:28rem; padding:.65rem .75rem; border:1px solid #b9ccc5; border-radius:.55rem; background:#fff; color:var(--ink); font:inherit; }
+    .lab-chart-wrap { width:100%; overflow-x:auto; }
+    .lab-history-chart { display:block; width:100%; min-width:30rem; height:auto; }
+    .lab-history-chart text { fill:var(--muted); font:12px system-ui,sans-serif; }
+    .lab-history-chart .grid-line { stroke:#dfe9e5; stroke-width:1; }
+    .lab-history-chart .trend-line { fill:none; stroke:#176b60; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .lab-history-chart .trend-point { fill:#176b60; stroke:#fff; stroke-width:2; }
+    .lab-history-values { margin:.5rem 0 0; padding-left:1.2rem; color:var(--muted); font-size:.82rem; columns:2; }
+    @media(max-width:520px) { .lab-history-values { columns:1; } }
     .quick-actions { margin-top:.75rem; }
     .quick-action-links { display:flex; flex-wrap:wrap; gap:.65rem; }
     .quick-action-links a { text-decoration:none; }
@@ -225,7 +237,7 @@
       <details id="problems-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
       <details id="medications-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details id="immunizations-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
-      <details id="results-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
+      <details id="results-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><section id="lab-history-panel" class="lab-history-panel" aria-labelledby="lab-history-heading"><h3 id="lab-history-heading">Your lab history</h3><p id="lab-history-message" class="lab-history-note">Looking for repeated results that can be shown over time…</p><label id="lab-history-label" for="lab-history-select">Choose a test</label><select id="lab-history-select" class="lab-history-select" hidden></select><div id="lab-history-chart-area"></div></section><ul id="results" class="record-list"></ul></div></details>
       <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p><div class="share-how-it-works"><strong>What happens when you share?</strong><ol><li>Your patient details are included automatically. You choose which other sections to add.</li><li>Review the preview before creating the link.</li><li>The selected summary is encrypted and placed on a demonstration sharing service. Your recipient opens the link or scans the QR code in a compatible viewer to read the summary.</li></ol></div></div><p class="muted">Important: This project uses synthetic sandbox data and a public demonstration sharing service, not a production medical-record system. Anyone with the link or QR code may be able to access the summary. Share it only with a trusted recipient. The expiry setting is a reminder and may not stop access after that time.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
@@ -263,6 +275,7 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
+    var labHistoryGroups = [];
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -286,6 +299,9 @@
     });
 
     document.getElementById("preview-share").addEventListener("click", renderSharePreview);
+    document.getElementById("lab-history-select").addEventListener("change", function () {
+      renderLabHistoryChart(Number(this.value));
+    });
 
     ["problems", "allergies", "medications", "immunizations", "results"].forEach(function (name) {
       document.getElementById("share-" + name).addEventListener("change", function () {
@@ -450,6 +466,7 @@
       fillList("medications", sortByMostRecent(data.medications, function (item) { return item.authoredOn; }), medicationLine, data.sectionStatus.medications);
       fillList("immunizations", sortByMostRecent(data.immunizations, function (item) { return item.occurrenceDateTime || item.occurrenceString; }), function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); }, data.sectionStatus.immunizations);
       renderObservationList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), data.sectionStatus.results);
+      renderLabHistoryCharts(data.results, data.sectionStatus.results);
       renderDashboard(data);
       renderHealthTimeline(data);
     }
@@ -598,6 +615,111 @@
         li.appendChild(buildObservationCard(item, summary && summary.patient));
         list.appendChild(li);
       });
+    }
+
+    function renderLabHistoryCharts(items, status) {
+      var message = document.getElementById("lab-history-message");
+      var select = document.getElementById("lab-history-select");
+      var label = document.getElementById("lab-history-label");
+      var area = document.getElementById("lab-history-chart-area");
+      labHistoryGroups = [];
+      select.textContent = "";
+      area.textContent = "";
+      select.hidden = true;
+      label.hidden = true;
+      if (status === "unavailable") {
+        message.textContent = "Lab history could not be loaded, so a trend chart is not available.";
+        return;
+      }
+      var groups = {};
+      items.forEach(function (item) {
+        var quantity = item.valueQuantity;
+        var rawDate = item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued;
+        if (!quantity || quantity.value == null || !rawDate || !Number.isFinite(Date.parse(rawDate))) return;
+        var displayQuantity = usDisplayQuantity(item);
+        if (!displayQuantity || !displayQuantity.unit || !/^[-+]?\d+(?:\.\d+)?$/.test(String(displayQuantity.value))) return;
+        var value = Number(displayQuantity.value);
+        if (!Number.isFinite(value)) return;
+        var loinc = ((item.code && item.code.coding) || []).filter(function (coding) { return coding.system === "http://loinc.org"; })[0];
+        var name = codeText(item.code) || "Lab result";
+        var key = (loinc ? loinc.code : name.toLowerCase()) + "|" + displayQuantity.unit;
+        if (!groups[key]) groups[key] = { name: name, unit: displayQuantity.unit, points: [] };
+        groups[key].points.push({ date: rawDate, timestamp: Date.parse(rawDate), value: value });
+      });
+      labHistoryGroups = Object.keys(groups).map(function (key) {
+        var group = groups[key];
+        group.points.sort(function (a, b) { return a.timestamp - b.timestamp; });
+        return group;
+      }).filter(function (group) { return group.points.length >= 2; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!labHistoryGroups.length) {
+        message.textContent = "A trend chart will appear when at least two dated numeric results for the same test are available. Your individual results are still listed below.";
+        return;
+      }
+      message.textContent = "Compare repeated results for the same test. Charts use the dates and values returned by your health record.";
+      labHistoryGroups.forEach(function (group, index) {
+        var option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = group.name + " (" + group.points.length + " results)";
+        select.appendChild(option);
+      });
+      if (labHistoryGroups.length > 1) { select.hidden = false; label.hidden = false; }
+      renderLabHistoryChart(0);
+    }
+
+    function renderLabHistoryChart(index) {
+      var area = document.getElementById("lab-history-chart-area");
+      area.textContent = "";
+      var group = labHistoryGroups[index];
+      if (!group) return;
+      var points = group.points;
+      var width = 760, height = 300, left = 64, right = 24, top = 22, bottom = 62;
+      var plotWidth = width - left - right, plotHeight = height - top - bottom;
+      var values = points.map(function (point) { return point.value; });
+      var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+      if (min === max) { min -= 1; max += 1; }
+      var padding = (max - min) * 0.12;
+      min -= padding; max += padding;
+      function svgElement(name, attributes, parent) {
+        var node = document.createElementNS("http://www.w3.org/2000/svg", name);
+        Object.keys(attributes || {}).forEach(function (key) { node.setAttribute(key, attributes[key]); });
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+      var svg = svgElement("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": group.name + " results over time, " + points.length + " measurements" });
+      svg.classList.add("lab-history-chart");
+      for (var tick = 0; tick <= 4; tick++) {
+        var yValue = max - ((max - min) * tick / 4), y = top + (plotHeight * tick / 4);
+        svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, class: "grid-line" }, svg);
+        var tickText = svgElement("text", { x: left - 10, y: y + 4, "text-anchor": "end" }, svg);
+        tickText.textContent = yValue.toFixed(2);
+      }
+      var coordinates = points.map(function (point, pointIndex) {
+        return { x: points.length === 1 ? left + plotWidth / 2 : left + plotWidth * pointIndex / (points.length - 1), y: top + plotHeight * (max - point.value) / (max - min), point: point };
+      });
+      svgElement("polyline", { points: coordinates.map(function (point) { return point.x + "," + point.y; }).join(" "), class: "trend-line" }, svg);
+      coordinates.forEach(function (coordinate, pointIndex) {
+        var circle = svgElement("circle", { cx: coordinate.x, cy: coordinate.y, r: 6, class: "trend-point" }, svg);
+        var title = svgElement("title", {}, circle);
+        title.textContent = coordinate.point.value.toFixed(2) + " " + group.unit + " on " + formatRecordDate(coordinate.point.date);
+        if (pointIndex === 0 || pointIndex === coordinates.length - 1 || points.length <= 6 || pointIndex % 2 === 0) {
+          var dateLabel = svgElement("text", { x: coordinate.x, y: height - 30, "text-anchor": "middle" }, svg);
+          dateLabel.textContent = new Date(coordinate.point.timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        }
+      });
+      var unitLabel = svgElement("text", { x: left, y: 14, "text-anchor": "start" }, svg);
+      unitLabel.textContent = group.unit;
+      var wrapper = document.createElement("div");
+      wrapper.className = "lab-chart-wrap";
+      wrapper.appendChild(svg);
+      area.appendChild(wrapper);
+      var valuesList = document.createElement("ol");
+      valuesList.className = "lab-history-values";
+      points.forEach(function (point) {
+        var item = document.createElement("li");
+        item.textContent = formatRecordDate(point.date) + ": " + point.value.toFixed(2) + " " + group.unit;
+        valuesList.appendChild(item);
+      });
+      area.appendChild(valuesList);
     }
 
     function renderHealthTimeline(data) {
