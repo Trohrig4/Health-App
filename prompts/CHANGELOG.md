@@ -283,4 +283,6 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Groups repeated numeric Observation results by LOINC test (or test name when no LOINC code is available) and displayed unit; only groups with at least two dated values are charted.
 - Plots measurements oldest to newest, uses the app's existing U.S. unit conversions and two-decimal display, and lists the plotted date/value pairs below the chart.
 - Keeps individual lab cards unchanged and does not add reference ranges or additional FHIR requests. If data is unavailable or there are not enough repeated results, the chart area explains why.
+- Chart points are positioned according to elapsed time between recorded dates, rather than assuming equal gaps between tests.
+- **Follow-up refinement:** [e9ddcd3](https://github.com/Trohrig4/Health-App/commit/e9ddcd3c424a4933dc998c93e30242a3b5c30dcf) scales the horizontal axis to the actual dates.
 - **Testing:** Inline JavaScript syntax and static markup/function checks passed; browser testing is pending user confirmation.
