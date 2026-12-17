@@ -247,7 +247,6 @@ At the time this history was written, the project is a patient-facing SMART on F
 - A patient dashboard, records sections, navigation, and expandable health timeline.
 - Patient-friendly lab cards with results, units, dates, and plain-language test explanations; supported U.S. unit conversions. Reference ranges are not displayed.
 - Dashboard overview counts for labs, medications, vaccinations, allergies, and health concerns; current-visit retrieval timestamp; quick links to records, timeline, and sharing.
-- Search across loaded health concerns, allergies, medications, vaccinations, lab results, and measurements.
 - Separate handling for empty and unavailable data.
 - Patient-controlled selection and preview of sections for sharing.
 - Encrypted SMART Health Link and QR-code creation using a public demonstration hosting/viewer service.
@@ -269,3 +268,10 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Added section targets so navigation jumps to each area; expandable health sections and the Share panel open when selected.
 - Preserved the dashboard content, record retrieval, search behavior, timeline, and sharing workflow.
 - **Testing:** All navigation links were checked against existing page IDs and the inline JavaScript parse check passed. Browser testing is pending user confirmation.
+
+
+### 51. Remove search across patient health records — 2026-12-16
+- **Commit:** [c2a8e04](https://github.com/Trohrig4/Health-App/commit/c2a8e04627243ac6c2318392aa0a11333524cdd9)
+- Removed the patient-facing search panel, its search navigation link, styling, event listener, and search-results function.
+- Kept the individual health record sections, dashboard overview, navigation to each section, timeline, and sharing workflow.
+- **Testing:** Static source review completed; browser testing is pending user confirmation.
