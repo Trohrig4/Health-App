@@ -294,3 +294,12 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Existing medication name, prescribed date, newest-first ordering, and empty/unavailable messaging are preserved. Missing details are omitted rather than guessed.
 - No additional FHIR resource requests or medication changes were added; this remains read-only display of MedicationRequest data.
 - **Testing:** Inline JavaScript syntax and static checks passed; browser testing is pending user confirmation.
+
+### 54. Add patient-friendly medical glossary — 2026-12-16
+- **Commit:** [8dc3177](https://github.com/Trohrig4/Health-App/commit/8dc3177ac8731a68add3e608eb5f71d679f235e2)
+- Added a Medical glossary destination to the patient navigation.
+- Added plain-language definitions grouped into lab results and measurements, medications, and health record terms.
+- Definitions cover common terms such as Observation, LOINC, A1c, HDL, LDL, systolic/diastolic blood pressure, dosage, route, frequency, PRN, refills, allergy, immunization, and common record statuses.
+- The glossary is informational only; it does not interpret an individual patient's results or provide diagnosis/treatment advice. It is separate from the removed record-search feature and adds no FHIR requests.
+- **Testing:** Inline JavaScript syntax, glossary presence, and navigation target checks passed; browser testing is pending user confirmation.
+
