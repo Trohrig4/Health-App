@@ -310,3 +310,11 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Removed the glossary requirement from project instructions. This entry preserves the history of the feature and its reversal.
 - **Testing:** Inline JavaScript syntax passed; glossary markup/style absence checked. Browser testing is pending user confirmation.
 
+### 56. Add current-session sharing history — 2026-12-16
+- **Code commit:** [5c81d82](https://github.com/Trohrig4/Health-App/commit/5c81d82931d6cdf6d466b235eaf6d8647816dec7)
+- Added a Sharing history area beneath the generated SMART Health Link and QR code.
+- Records successful link creation time, selected health sections, and expiry reminder setting; newest first, capped at 20 entries.
+- Stores only this metadata in sessionStorage. It does not store the actual sharing URL, encryption key, or health information. The history clears when the user signs out or the browser session ends.
+- No new FHIR requests or changes to the existing encryption/hosting flow.
+- **Testing:** Inline JavaScript syntax, unique HTML IDs, success-only history recording, and sign-out clearing checks passed. Browser testing is pending user confirmation.
+
