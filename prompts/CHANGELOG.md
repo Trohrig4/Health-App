@@ -206,6 +206,16 @@ This is a chronological record reconstructed from the repository's Git commit hi
 - **Commit:** [b1cc2f2](https://github.com/Trohrig4/Health-App/commit/b1cc2f245b264989a3917855d3c78138b8c0bf07)
 - Simplified explanations of FHIR, SMART authorization, scopes, access tokens, missing data, encryption, and the patient sharing workflow while retaining assignment details.
 
+
+### 47. Remove reference ranges from patient lab results — 2026-12-16
+- **Commit:** [8481cbb](https://github.com/Trohrig4/Health-App/commit/8481cbbcb7a551b521d6396b1c801b09dbe2e479)
+- Removed lab-provided and estimated adult reference ranges from the patient-facing dashboard and result cards.
+- Removed range status labels, range bars, and related explanatory messages/calculations.
+- Kept lab names, measured results, supported U.S. units, dates, plain-language test explanations, and notes supplied with an Observation.
+- The original FHIR Observation data is still retrieved; this change affects what the patient-facing app displays, not the source record or the sharing payload.
+- **Testing:** Static source review completed; browser testing is pending user confirmation.
+
+
 ---
 
 ## Current implementation summary
@@ -215,7 +225,7 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Patient standalone SMART authorization using `launch.html` and `index.html`.
 - Patient-specific reads of Patient, Observation, Condition, AllergyIntolerance, MedicationRequest, and Immunization.
 - A patient dashboard, records sections, navigation, and expandable health timeline.
-- Patient-friendly lab cards, supported U.S. unit conversions, and supported reference-range explanations.
+- Patient-friendly lab cards with results, units, dates, and plain-language test explanations; supported U.S. unit conversions. Reference ranges are not displayed.
 - Separate handling for empty and unavailable data.
 - Patient-controlled selection and preview of sections for sharing.
 - Encrypted SMART Health Link and QR-code creation using a public demonstration hosting/viewer service.
@@ -224,7 +234,6 @@ At the time this history was written, the project is a patient-facing SMART on F
 ## Known limitations to keep visible
 
 - The app requests up to 20 records per clinical resource type; complete pagination/history is not implemented.
-- General adult ranges are educational estimates and may differ from the performing laboratory's own ranges.
 - The app uses synthetic sandbox records and is not for real medical care.
 - The sharing host is a public demonstration service. Anyone with a generated link/QR may be able to access the summary.
 - The expiry selection is a reminder in the link payload; the demo host may not enforce expiry or revoke access.
