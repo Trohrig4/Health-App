@@ -361,3 +361,10 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Changed the Live app link and the first launch/sign-in instruction to point to the GitHub Pages root URL: https://trohrig4.github.io/Health-App/.
 - Kept the SMART redirect URI pointed at `index.html`, because that is the page that completes authorization after the sandbox sign-in.
 - **Testing:** Checked that no old `launch.html` app links remain in the README and that the configured redirect URI is unchanged. Live browser testing is pending user confirmation.
+
+### 63. Explain future sharing improvements in plain language — 2026-12-16
+- **README commit:** [21f89ec](https://github.com/Trohrig4/Health-App/commit/21f89ecf2ba64e5a43cbf47f6db8d42692bcd3c8)
+- Rewrote the Requirement 6 planned improvements as three plain-language goals: safer shared links with working expiration/revocation, easier opening by healthcare professionals, and stronger checks on the shared IPS summary.
+- Clarified that these are future goals, not current features, and that the demonstration app should only be used with synthetic data.
+- No application code or sharing behavior changed.
+- **Testing:** Confirmed the updated wording is present in the README; no app behavior changed. Browser testing is not applicable to this documentation-only update.
