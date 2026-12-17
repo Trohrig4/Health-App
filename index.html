@@ -63,6 +63,13 @@
     .expiry-control select { padding:.6rem .75rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; color:var(--ink); background:#fff; }
     .expiry-note { margin:.4rem 0 1rem; font-size:.85rem; color:var(--muted); }
     .share-expiry { margin:.75rem 0; font-size:.9rem; color:var(--muted); }
+    .sharing-history-panel { margin-top:1.25rem; padding:1rem; border:1px solid var(--line); border-radius:.85rem; background:#f9fbfa; }
+    .sharing-history-panel h3 { margin:0 0 .35rem; font-size:1rem; }
+    .sharing-history-panel > p { margin:.25rem 0 .75rem; font-size:.84rem; }
+    .sharing-history-list { list-style:none; margin:0; padding:0; }
+    .sharing-history-list li { padding:.7rem 0; border-top:1px solid #e5eeea; }
+    .sharing-history-list strong { display:block; }
+    .sharing-history-list small { display:block; color:var(--muted); margin-top:.15rem; }
     textarea { width:100%; min-height:6rem; margin-top:.75rem; padding:.7rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
     #qr { display:none; margin-top:.75rem; }
     .error { color:#a32626; background:#fff0f0; border:1px solid #f0cccc; border-radius:.6rem; padding:.8rem 1rem; }
@@ -257,6 +264,11 @@
           </section>
           <p id="share-expiry-display" class="share-expiry" hidden></p>
           <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea><p id="qr" aria-label="QR code for the SMART Health Link"></p>
+          <section id="sharing-history-panel" class="sharing-history-panel" aria-live="polite">
+            <h3>Sharing history</h3>
+            <p class="muted">Links created during this browser session. For your privacy, this history stores the creation time and selected sections, not the actual link or your health information. It clears when you sign out or end the browser session.</p>
+            <ol id="sharing-history-list" class="sharing-history-list"><li class="muted">No sharing links created in this session yet.</li></ol>
+          </section>
         </div>
       </details>
 
@@ -276,6 +288,8 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
     var labHistoryGroups = [];
+    var sharingHistoryKey = "healthAppSharingHistory";
+    var sharingHistory = loadSharingHistory();
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -299,6 +313,7 @@
     });
 
     document.getElementById("preview-share").addEventListener("click", renderSharePreview);
+    renderSharingHistory();
     document.getElementById("lab-history-select").addEventListener("change", function () {
       renderLabHistoryChart(Number(this.value));
     });
@@ -935,7 +950,75 @@
       box.hidden = false;
       box.value = viewer;
       await drawQr(viewer);
+      addSharingHistory(selection, expirySeconds);
       status.textContent = "Your encrypted summary link and QR code are ready. Share them with a trusted recipient.";
+    }
+
+    function loadSharingHistory() {
+      try {
+        var saved = sessionStorage.getItem(sharingHistoryKey);
+        var parsed = saved ? JSON.parse(saved) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function addSharingHistory(selection, expirySeconds) {
+      var labels = {
+        problems: "Health concerns",
+        allergies: "Allergies",
+        medications: "Medications",
+        immunizations: "Vaccinations",
+        results: "Labs & Observations"
+      };
+      var selectedSections = Object.keys(selection).filter(function (key) {
+        return selection[key];
+      }).map(function (key) { return labels[key]; });
+      sharingHistory.unshift({
+        createdAt: new Date().toISOString(),
+        sections: selectedSections,
+        expirySeconds: expirySeconds
+      });
+      sharingHistory = sharingHistory.slice(0, 20);
+      try {
+        sessionStorage.setItem(sharingHistoryKey, JSON.stringify(sharingHistory));
+      } catch (error) {
+        // Keep the current-page history available even if session storage is unavailable.
+      }
+      renderSharingHistory();
+    }
+
+    function renderSharingHistory() {
+      var list = document.getElementById("sharing-history-list");
+      if (!list) return;
+      list.textContent = "";
+      if (!sharingHistory.length) {
+        var empty = document.createElement("li");
+        empty.className = "muted";
+        empty.textContent = "No sharing links created in this session yet.";
+        list.appendChild(empty);
+        return;
+      }
+      sharingHistory.forEach(function (item) {
+        var row = document.createElement("li");
+        var title = document.createElement("strong");
+        title.textContent = "Health summary created";
+        var date = document.createElement("small");
+        var created = new Date(item.createdAt);
+        date.textContent = "Created: " + (Number.isNaN(created.getTime()) ? "Date unavailable" : created.toLocaleString());
+        var sections = document.createElement("small");
+        sections.textContent = "Included: Patient information" +
+          (item.sections && item.sections.length ? ", " + item.sections.join(", ") : " only");
+        var expiry = document.createElement("small");
+        var expiryLabels = { 3600: "1 hour reminder", 86400: "24 hour reminder", 604800: "7 day reminder", 2592000: "30 day reminder", 0: "No expiry reminder" };
+        expiry.textContent = "Expiry setting: " + (expiryLabels[item.expirySeconds] || "Custom reminder");
+        row.appendChild(title);
+        row.appendChild(date);
+        row.appendChild(sections);
+        row.appendChild(expiry);
+        list.appendChild(row);
+      });
     }
 
     function drawQr(text) {
