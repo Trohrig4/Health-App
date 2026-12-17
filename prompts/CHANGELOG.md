@@ -286,3 +286,11 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Chart points are positioned according to elapsed time between recorded dates, rather than assuming equal gaps between tests.
 - **Follow-up refinement:** [e9ddcd3](https://github.com/Trohrig4/Health-App/commit/e9ddcd3c424a4933dc998c93e30242a3b5c30dcf) scales the horizontal axis to the actual dates.
 - **Testing:** Inline JavaScript syntax and static markup/function checks passed; browser testing is pending user confirmation.
+
+
+### 53. Add patient-friendly medication details — 2026-12-16
+- **Commit:** [cd7e343](https://github.com/Trohrig4/Health-App/commit/cd7e343ef59e7abd5b539df549a0a6358a875add)
+- Expanded medication cards to show the FHIR medication-request status, dosage instructions or structured dose, route, schedule, as-needed directions, prescriber, start/end dates, and allowed refills when those fields are present.
+- Existing medication name, prescribed date, newest-first ordering, and empty/unavailable messaging are preserved. Missing details are omitted rather than guessed.
+- No additional FHIR resource requests or medication changes were added; this remains read-only display of MedicationRequest data.
+- **Testing:** Inline JavaScript syntax and static checks passed; browser testing is pending user confirmation.
