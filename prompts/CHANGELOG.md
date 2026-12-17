@@ -303,3 +303,10 @@ At the time this history was written, the project is a patient-facing SMART on F
 - The glossary is informational only; it does not interpret an individual patient's results or provide diagnosis/treatment advice. It is separate from the removed record-search feature and adds no FHIR requests.
 - **Testing:** Inline JavaScript syntax, glossary presence, and navigation target checks passed; browser testing is pending user confirmation.
 
+### 55. Revert patient-friendly medical glossary — 2026-12-16
+- **Reversal commit:** [0f08ab0](https://github.com/Trohrig4/Health-App/commit/0f08ab069a00822acb501e2d3bde2de18566b1f7)
+- Removed the Medical glossary navigation link, glossary content, and glossary-only styling at the user's request.
+- Restored the prior navigation and page layout. Existing lab explanations, medication details, lab history charts, FHIR requests, and sharing functionality were preserved.
+- Removed the glossary requirement from project instructions. This entry preserves the history of the feature and its reversal.
+- **Testing:** Inline JavaScript syntax passed; glossary markup/style absence checked. Browser testing is pending user confirmation.
+
