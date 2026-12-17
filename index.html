@@ -169,6 +169,15 @@
     .lab-plain-language { margin:.55rem 0 0; color:#345550; font-size:.92rem; }
     .share-how-it-works { margin:.75rem 0 0; padding:.8rem 1rem; background:#f7faf8; border-radius:.65rem; color:#405b56; font-size:.9rem; }
     .share-how-it-works ol { margin:.35rem 0 0; padding-left:1.25rem; }
+    .glossary-card { scroll-margin-top:1rem; }
+    .glossary-group + .glossary-group { margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--line); }
+    .glossary-group h3 { margin:0 0 .45rem; font-size:.98rem; color:var(--brand-dark); }
+    .glossary-list { margin:0; }
+    .glossary-list > div { display:grid; grid-template-columns:minmax(10rem,.7fr) minmax(0,2fr); gap:1rem; padding:.65rem 0; }
+    .glossary-list > div + div { border-top:1px solid #edf2ef; }
+    .glossary-list dt { font-weight:700; }
+    .glossary-list dd { margin:0; color:#526967; }
+    @media(max-width:600px) { .glossary-list > div { grid-template-columns:1fr; gap:.15rem; } }
     .section-content, .dashboard-panel { line-height:1.6; }
     @media(max-width:520px) {
       .patient-nav a { min-height:44px; display:flex; align-items:center; justify-content:center; }
@@ -202,6 +211,7 @@
         <a href="#medications-section">Medications</a>
         <a href="#immunizations-section">Vaccinations</a>
         <a href="#results-section">Lab results</a>
+        <a href="#glossary-section">Medical glossary</a>
         <a href="#health-timeline">Timeline</a>
         <a href="#share-start">Share</a>
       </nav>
@@ -238,6 +248,46 @@
       <details id="medications-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details id="immunizations-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
       <details id="results-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><section id="lab-history-panel" class="lab-history-panel" aria-labelledby="lab-history-heading"><h3 id="lab-history-heading">Your lab history</h3><p id="lab-history-message" class="lab-history-note">Looking for repeated results that can be shown over time…</p><label id="lab-history-label" for="lab-history-select">Choose a test</label><select id="lab-history-select" class="lab-history-select" hidden></select><div id="lab-history-chart-area"></div></section><ul id="results" class="record-list"></ul></div></details>
+      <details id="glossary-section" class="section-card glossary-card">
+        <summary><span class="summary-label"><span class="section-icon" aria-hidden="true">Aa</span>Medical glossary</span></summary>
+        <div class="section-content">
+          <p class="muted">Simple explanations of words you may see in your health record. These definitions provide general information, not a diagnosis or instructions for treatment.</p>
+          <div class="glossary-group">
+            <h3>Lab results and measurements</h3>
+            <dl class="glossary-list">
+              <div><dt>Lab result</dt><dd>A measurement or finding from a test performed on a sample, such as blood or urine.</dd></div>
+              <div><dt>Observation</dt><dd>A FHIR record used for a measurement or finding, such as a lab value, height, weight, or blood pressure.</dd></div>
+              <div><dt>LOINC</dt><dd>A standard code system that helps identify which test or measurement a result describes.</dd></div>
+              <div><dt>Reference range</dt><dd>A range a laboratory provides to help interpret a result. Ranges can differ by laboratory and patient factors.</dd></div>
+              <div><dt>Hemoglobin A1c (A1c)</dt><dd>A blood test that estimates your average blood sugar over about the past 2 to 3 months.</dd></div>
+              <div><dt>HDL cholesterol</dt><dd>Often called “good” cholesterol. It helps carry cholesterol away from the bloodstream.</dd></div>
+              <div><dt>LDL cholesterol</dt><dd>Often called “bad” cholesterol. Higher levels can contribute to plaque buildup in arteries.</dd></div>
+              <div><dt>Systolic blood pressure</dt><dd>The top blood pressure number. It measures pressure in your arteries when your heart beats.</dd></div>
+              <div><dt>Diastolic blood pressure</dt><dd>The bottom blood pressure number. It measures pressure in your arteries between heartbeats.</dd></div>
+            </dl>
+          </div>
+          <div class="glossary-group">
+            <h3>Medications</h3>
+            <dl class="glossary-list">
+              <div><dt>Dosage</dt><dd>The amount of a medicine prescribed for each dose.</dd></div>
+              <div><dt>Route</dt><dd>How a medicine is taken or given, such as by mouth, on the skin, or by injection.</dd></div>
+              <div><dt>Frequency</dt><dd>How often a medicine is prescribed to be taken.</dd></div>
+              <div><dt>As needed (PRN)</dt><dd>Used when needed for a stated reason, rather than on a fixed schedule. Follow the prescriber's instructions.</dd></div>
+              <div><dt>Refills</dt><dd>The number of additional times a prescription may be dispensed without a new prescription, when specified.</dd></div>
+            </dl>
+          </div>
+          <div class="glossary-group">
+            <h3>Health record terms</h3>
+            <dl class="glossary-list">
+              <div><dt>Allergy</dt><dd>A recorded reaction by the body's immune system to a substance, such as a medicine, food, or pollen.</dd></div>
+              <div><dt>Immunization</dt><dd>A vaccine or other recorded action intended to help protect against an infectious disease.</dd></div>
+              <div><dt>Active</dt><dd>A record status indicating that an item is currently considered active in the source health record. Confirm medication use with your care team.</dd></div>
+              <div><dt>Completed</dt><dd>A record status indicating that the activity or course recorded in the source system has been completed.</dd></div>
+              <div><dt>FHIR</dt><dd>A standard way for health information systems to exchange health data in a consistent format.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </details>
       <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p><div class="share-how-it-works"><strong>What happens when you share?</strong><ol><li>Your patient details are included automatically. You choose which other sections to add.</li><li>Review the preview before creating the link.</li><li>The selected summary is encrypted and placed on a demonstration sharing service. Your recipient opens the link or scans the QR code in a compatible viewer to read the summary.</li></ol></div></div><p class="muted">Important: This project uses synthetic sandbox data and a public demonstration sharing service, not a production medical-record system. Anyone with the link or QR code may be able to access the summary. Share it only with a trusted recipient. The expiry setting is a reminder and may not stop access after that time.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
