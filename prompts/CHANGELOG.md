@@ -345,3 +345,12 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Added a connecting status, disabled button while redirecting, and a retry option if authorization fails.
 - Updated project instructions to preserve this patient-controlled welcome-to-sign-in flow.
 - **Testing:** Source-level checks completed; live browser testing is pending user confirmation.
+
+
+### 61. Update README for the patient welcome and current portal experience — 2026-12-16
+- **README commit:** [4c1e38e](https://github.com/Trohrig4/Health-App/commit/4c1e38e69c7f6333fd366b3253fe75e4873e40b2)
+- Updated launch instructions to show the welcome screen first and explain that SMART authorization begins only after the patient clicks **Continue to secure sign-in**.
+- Updated the SMART workflow explanation and `launch.html` file description to match the button-triggered authorization flow.
+- Expanded the patient experience documentation to mention top navigation, the health timeline, medication details when supplied by FHIR, lab-history charts when enough dated results exist, and the session-only sharing history.
+- Preserved the assignment requirement sections, FHIR resource descriptions, scope explanations, security notes, and sharing limitations.
+- **Testing:** Documentation reviewed against the current `launch.html` and `index.html` source; browser testing of the deployed README instructions is pending user confirmation.
