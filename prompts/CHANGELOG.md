@@ -323,3 +323,10 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Updated the Sharing history description to explicitly state that only the 20 most recent entries are kept.
 - No behavior changes; the existing 20-entry cap remains unchanged.
 - **Testing:** Inline JavaScript syntax check passed. Browser testing is pending user confirmation.
+
+
+### 58. Refresh patient sign-in experience and unify app color palette — 2026-12-16
+- **Code changes:** Updated `launch.html` with a welcoming patient-centered secure sign-in transition screen, clearer status messaging, responsive layout, and accessible reduced-motion handling. The existing SMART authorization settings, scopes, patient standalone launch, and redirect URI are unchanged.
+- Updated the signed-out welcome panel in `index.html` and applied a consistent sage, teal, warm off-white, and white palette across the patient dashboard and record sections.
+- No FHIR requests, resource handling, sharing behavior, or authentication logic were intentionally changed.
+- **Testing:** Inline JavaScript syntax and static checks are being completed; browser testing is pending user confirmation.
