@@ -1,0 +1,227 @@
+# Health-App change history
+
+This is a chronological record reconstructed from the repository's Git commit history and the project conversation. The commit links point to the corresponding repository commits. Some early commits came from the starter repository or earlier project work; where the commit message is vague, the description is limited to what can be established.
+
+## Project baseline and SMART connection
+
+### 1. Initial repository — 2026-11-09
+- **Commit:** [4729e72](https://github.com/Trohrig4/Health-App/commit/4729e72bb1283a7931e622acb68b7f6dbb9d4ba6)
+- Initial repository commit.
+
+### 2. Initial code load — 2026-11-09
+- **Commit:** [5f6f9a6](https://github.com/Trohrig4/Health-App/commit/5f6f9a634b356b062b8daf951a72f49c58b91afc)
+- Loaded the initial application code into the repository.
+
+### 3. Health-check page update — 2026-11-12
+- **Commit:** [ead7391](https://github.com/Trohrig4/Health-App/commit/ead7391002ef4cef887f8f8b73638156f30ffc38)
+- Updated the health-check message. This was an early repository/hosting check, not a patient-facing feature.
+
+### 4. Additional early repository change — 2026-11-12
+- **Commit:** [0aced60](https://github.com/Trohrig4/Health-App/commit/0aced60e42f4fa938ee8391579134e2db95fc7a7)
+- Commit message was only "commit change"; exact change is not described by the commit title.
+
+### 5. Connect patient app to SMART sandbox — 2026-11-16
+- **Commit:** [e7af5e1](https://github.com/Trohrig4/Health-App/commit/e7af5e1a2879ae3c4ddbaacbf0b607c29189ec99)
+- Connected the patient app to the SMART sandbox so signing in could display the Patient record.
+
+### 6. Add patient-launch page — 2026-11-27
+- **Commit:** [e0e8cca](https://github.com/Trohrig4/Health-App/commit/e0e8cca65e)
+- Added `launch.html` to begin patient selection/sign-in and start the SMART launch flow.
+
+### 7. Intermediate index updates — 2026-11-29
+- **Commits:** [6f3d8b5](https://github.com/Trohrig4/Health-App/commit/6f3d8b5628), [95467a6](https://github.com/Trohrig4/Health-App/commit/95467a6e59), [f5a8928](https://github.com/Trohrig4/Health-App/commit/f5a8928e73)
+- These commits updated `index.html` during the early patient-app implementation. Their commit titles do not describe the individual changes in enough detail to document them more specifically.
+
+### 8. Request Observation read permission — 2026-11-29
+- **Commit:** [36b8833](https://github.com/Trohrig4/Health-App/commit/36b8833b681af61e10a94995e280bd37b8a752ea)
+- Added the Observation read scope so the app could request laboratory results and measurements.
+
+### 9. Display recent patient observations — 2026-11-29
+- **Commit:** [052109c](https://github.com/Trohrig4/Health-App/commit/052109c74f)
+- Added display of recent Observation resources for the signed-in patient.
+
+### 10. Fix Observation matching and date handling — 2026-11-29
+- **Commit:** [6f728bc](https://github.com/Trohrig4/Health-App/commit/6f728bce1b)
+- Improved how Observation resources were matched to the patient and how observation dates were handled.
+
+### 11. Correct age calculation for January birthdays — 2026-11-29
+- **Commit:** [85fcea5](https://github.com/Trohrig4/Health-App/commit/85fcea5dba)
+- Fixed age validation/calculation around January birthdays.
+
+### 12. Round Observation results — 2026-11-29
+- **Commit:** [b75dae9](https://github.com/Trohrig4/Health-App/commit/b75dae9400)
+- Rounded displayed numeric Observation results to two decimal places.
+
+### 13. Improve patient record UI and add general result ranges — 2026-11-29
+- **Commit:** [268b36d](https://github.com/Trohrig4/Health-App/commit/268b36df08)
+- Improved the patient record interface and introduced general result-range display.
+
+### 14. Handle missing status and UCUM blood-pressure units — 2026-11-29
+- **Commit:** [5c1da11](https://github.com/Trohrig4/Health-App/commit/5c1da115ee)
+- Improved handling of missing Observation status and UCUM blood-pressure units.
+
+### 15. Format blood pressure — 2026-11-29
+- **Commit:** [3c82576](https://github.com/Trohrig4/Health-App/commit/3c82576346)
+- Displayed blood pressure as systolic/diastolic with a single unit, for example `120/80 mmHg`.
+
+### 16. Redesign patient profile — 2026-11-29
+- **Commit:** [499bdad](https://github.com/Trohrig4/Health-App/commit/499bdad8f1)
+- Redesigned the patient profile section.
+
+### 17. Keep sign-out visible while scrolling — 2026-11-29
+- **Commit:** [cc80429](https://github.com/Trohrig4/Health-App/commit/cc80429e91)
+- Made the sign-out control remain visible while scrolling.
+
+### 18. Improve patient sign-in page — 2026-11-29
+- **Commit:** [862f4a0](https://github.com/Trohrig4/Health-App/commit/862f4a01ce)
+- Improved the sign-in page design.
+
+## Sharing and project direction
+
+### 19. Add International Patient Summary and SMART Health Link — 2026-12-01
+- **Commit:** [c0f9658](https://github.com/Trohrig4/Health-App/commit/c0f965892c)
+- Added the International Patient Summary (IPS) and SMART Health Link sharing work. The feature supports preparing a patient summary for sharing.
+
+### 20. Reset Health-App to match Smart-App — 2026-12-01
+- **Commit:** [7171b6b](https://github.com/Trohrig4/Health-App/commit/7171b6b002)
+- Reset/synchronized the Health-App code toward the Smart-App baseline as requested before continuing development in smaller steps.
+
+### 21. Provider-style patient record layout — 2026-12-08
+- **Commit:** [b7679f6](https://github.com/Trohrig4/Health-App/commit/b7679f6235)
+- A provider-style record layout was explored during the project. This was an intermediate direction; the project later returned to a patient-facing interface.
+
+### 22. Display dates for clinical records — 2026-12-08
+- **Commit:** [2591d7d](https://github.com/Trohrig4/Health-App/commit/2591d7d95e)
+- Added dates for relevant clinical records.
+
+### 23. Align clinical record dates to the right — 2026-12-08
+- **Commit:** [45f20b5](https://github.com/Trohrig4/Health-App/commit/45f20b5c53)
+- Moved record dates to the right side of the layout.
+
+### 24. Use a two-column record layout — 2026-12-08
+- **Commit:** [45561a4](https://github.com/Trohrig4/Health-App/commit/45561a4335)
+- Arranged record information on the left and dates on the right.
+
+### 25. Sort records newest first and format decimals — 2026-12-08
+- **Commit:** [1b72780](https://github.com/Trohrig4/Health-App/commit/1b72780891)
+- Sorted clinical records from newest to oldest and formatted displayed lab decimals.
+
+## Return to a patient-facing app and sharing improvements
+
+### 26. Make health summary and sharing UI patient-facing — 2026-12-16
+- **Commit:** [5c349e8](https://github.com/Trohrig4/Health-App/commit/5c349e8f9943d7af019b55e5061b90472070a281)
+- Reworded the interface for patients: patient-facing health portal language, clearer sharing text, and a more understandable sign-in/share experience.
+
+### 27. Add patient-controlled sharing sections — 2026-12-16
+- **Commit:** [fd2913e](https://github.com/Trohrig4/Health-App/commit/fd2913e69a)
+- Added patient selection for Problems, Allergies, Medications, Immunizations, and Labs & Observations. Patient information remains included automatically.
+
+### 28. Preview selected information before sharing — 2026-12-16
+- **Commit:** [b1146a6](https://github.com/Trohrig4/Health-App/commit/b1146a63216bcd81ecac2d829f09efe7d6a7e4fe)
+- Added a preview showing the patient, selected sections, record counts, records, and dates before a share link is created.
+
+### 29. Add SMART Health Link expiry reminder — 2026-12-16
+- **Commit:** [817219c](https://github.com/Trohrig4/Health-App/commit/817219cc8c489f662bdf6d7bd6f9ff6acc8d6dbc)
+- Added expiry reminder choices: 1 hour, 24 hours, 7 days, 30 days, or no expiry reminder. The interface explains that the demonstration host may not enforce expiration or revoke access.
+
+### 30. Distinguish unavailable data from empty results — 2026-12-16
+- **Commit:** [387e8c2](https://github.com/Trohrig4/Health-App/commit/387e8c261b3ce439a513bdcf53c00af7f9d143cb)
+- Changed data retrieval and display so a successful search with no records is different from a failed/unavailable request.
+- Added section status tracking and messages for unavailable information.
+- The share workflow blocks sharing a selected section that could not be loaded.
+
+### 31. Display supported measurements in U.S. units — 2026-12-16
+- **Commit:** [a40c742](https://github.com/Trohrig4/Health-App/commit/a40c742339)
+- Added conversions for supported tests and units, including glucose, cholesterol, triglycerides, creatinine, HbA1c, weight, height, and temperature. Blood pressure remains in mmHg. Unrecognized units are left unchanged.
+
+### 32. Rewrite README for credential requirements — 2026-12-16
+- **Commit:** [8f26c5f](https://github.com/Trohrig4/Health-App/commit/8f26c5fd251904ab69e8b55abac97e99476fb5a1)
+- Rewrote the README with a project overview, launch instructions, FHIR resources, SMART workflow, data handling, sharing, limitations, and assignment requirement sections.
+
+## Patient dashboard and lab-result improvements
+
+### 33. Redesign patient home page as a health dashboard — 2026-12-16
+- **Commit:** [f0cc22c](https://github.com/Trohrig4/Health-App/commit/f0cc22c38a8f686ff87e8b194346f2d832c6f21d)
+- Added a welcome area, patient identity, overview cards, latest lab results, patient-friendly labels, and sharing introduction.
+- Existing SMART/FHIR and sharing behavior was preserved. User reported that the dashboard looked good.
+
+### 34. Add patient records navigation and health timeline — 2026-12-16
+- **Commit:** [129d253](https://github.com/Trohrig4/Health-App/commit/129d2539ace533f2c0084de8b16e153dd2b74fa9)
+- Added Home, My records, Health timeline, and Share navigation.
+- Combined problems, allergies, medications, immunizations, and observations into a timeline sorted newest first, with dates displayed on the right where available.
+
+### 35. Make the health timeline expandable — 2026-12-16
+- **Commit:** [4a66d74](https://github.com/Trohrig4/Health-App/commit/4a66d742aaedfde56b72f44167b078cb37e7ffd6)
+- Changed the timeline into an expandable card.
+
+### 36. Open expandable sections from dashboard navigation — 2026-12-16
+- **Commit:** [d8ec0d0](https://github.com/Trohrig4/Health-App/commit/d8ec0d06953363ccf072250e44a40779116d4847)
+- Updated navigation so selecting a link to an expandable section opens that section automatically. User confirmed it worked.
+
+### 37. Add patient-friendly visual lab cards — 2026-12-16
+- **Commit:** [84e949c](https://github.com/Trohrig4/Health-App/commit/84e949c84e1705d3e9c3dde4cdd24a83757f6a2d)
+- Added lab cards with test name, value, unit, date, and a reference range when the FHIR record provides one.
+- Displays Within, Below, or Above only when a usable numeric range exists. Does not invent a range when one is not available.
+
+### 38. Add demographic-aware general lab reference ranges — 2026-12-16
+- **Commit:** [1e4d743](https://github.com/Trohrig4/Health-App/commit/1e4d743400)
+- Added patient-age-aware fallback range logic for supported adult tests. FHIR-provided ranges take priority; pediatric results do not receive the general adult fallback.
+
+### 39. Clarify estimated adult lab reference ranges — 2026-12-16
+- **Commit:** [d205d58](https://github.com/Trohrig4/Health-App/commit/d205d58abd)
+- Expanded and clarified supported general adult ranges and labeled them as estimates rather than lab-provided ranges.
+
+### 40. Add a temporary patient lab inventory export — 2026-12-16
+- **Commit:** [ec73a2a](https://github.com/Trohrig4/Health-App/commit/ec73a2a169)
+- Temporarily added a button to download the currently loaded patient's Patient and Observation data as JSON so the available tests could be reviewed.
+
+### 41. Expand adult ranges using Abdul's lab inventory — 2026-12-16
+- **Commit:** [ad7cb1a](https://github.com/Trohrig4/Health-App/commit/ad7cb1a730567fc57d05c7c0991de8ec7a9e2fa9)
+- Reviewed the uploaded inventory for the selected sample patient, Abdul Koepp, and added supported adult ranges for additional results such as RDW-SD, MPV, triglycerides, HDL, LDL, platelets, and BMI.
+- Did not add a range for PDW because a reliable general range was not established. BMI was treated as an adult screening category, not a laboratory reference interval.
+
+### 42. Improve patient-friendly explanations and accessibility — 2026-12-16
+- **Commit:** [610bce4](https://github.com/Trohrig4/Health-App/commit/610bce42e6e3cc5b26762f55eb05257e88893e66)
+- Added plain-language explanations for common lab tests, clearer range context and no-range messages, improved empty/unavailable messages, a sharing explainer, and accessibility/readability improvements such as focus outlines and mobile touch targets.
+
+### 43. Remove temporary lab inventory download — 2026-12-16
+- **Commit:** [405e695](https://github.com/Trohrig4/Health-App/commit/405e69581cb7f53bd88026c3f7d37a8e37e29655)
+- Removed the temporary Lab Inventory download button, explanatory text, status element, export function, and event listener. Kept the lab results and reference-range functionality.
+
+## README improvements
+
+### 44. Clarify patient-friendly purpose and easy access to results — 2026-12-16
+- **Commit:** [003826b](https://github.com/Trohrig4/Health-App/commit/003826b573c8b49c0beb015b7b225054dfffd1f3)
+- Updated the README title and introduction to emphasize easy patient access to health results and selected sharing with healthcare professionals.
+
+### 45. Update README requirement and launch explanations — 2026-12-16
+- **Commit:** [3c4d9d7](https://github.com/Trohrig4/Health-App/commit/3c4d9d77a4337b5123385003b52fecc001741088)
+- Updated the README content following the patient-facing purpose changes.
+
+### 46. Make README explanations clearer and more patient-focused — 2026-12-16
+- **Commit:** [b1cc2f2](https://github.com/Trohrig4/Health-App/commit/b1cc2f245b264989a3917855d3c78138b8c0bf07)
+- Simplified explanations of FHIR, SMART authorization, scopes, access tokens, missing data, encryption, and the patient sharing workflow while retaining assignment details.
+
+---
+
+## Current implementation summary
+
+At the time this history was written, the project is a patient-facing SMART on FHIR R4 app with:
+
+- Patient standalone SMART authorization using `launch.html` and `index.html`.
+- Patient-specific reads of Patient, Observation, Condition, AllergyIntolerance, MedicationRequest, and Immunization.
+- A patient dashboard, records sections, navigation, and expandable health timeline.
+- Patient-friendly lab cards, supported U.S. unit conversions, and supported reference-range explanations.
+- Separate handling for empty and unavailable data.
+- Patient-controlled selection and preview of sections for sharing.
+- Encrypted SMART Health Link and QR-code creation using a public demonstration hosting/viewer service.
+- A README documenting the project and assignment requirements.
+
+## Known limitations to keep visible
+
+- The app requests up to 20 records per clinical resource type; complete pagination/history is not implemented.
+- General adult ranges are educational estimates and may differ from the performing laboratory's own ranges.
+- The app uses synthetic sandbox records and is not for real medical care.
+- The sharing host is a public demonstration service. Anyone with a generated link/QR may be able to access the summary.
+- The expiry selection is a reminder in the link payload; the demo host may not enforce expiry or revoke access.
+- Do not claim browser testing for changes unless the user has tested them. Several changes were confirmed by the user, while other recent changes were only statically checked.
