@@ -24,6 +24,10 @@ This is a chronological record reconstructed from the repository's Git commit hi
 - **Commit:** [e7af5e1](https://github.com/Trohrig4/Health-App/commit/e7af5e1a2879ae3c4ddbaacbf0b607c29189ec99)
 - Connected the patient app to the SMART sandbox so signing in could display the Patient record.
 
+### Additional early prompt update — 2026-11-23
+- **Commit:** [96bdbdf](https://github.com/Trohrig4/Health-App/commit/96bdbdfec216b015577d15246972399f9ddf1f71)
+- Updated a prompt-related repository file. The commit title is only "update prompt", so the exact prompt text change is not described in the commit message.
+
 ### 6. Add patient-launch page — 2026-11-27
 - **Commit:** [e0e8cca](https://github.com/Trohrig4/Health-App/commit/e0e8cca65e)
 - Added `launch.html` to begin patient selection/sign-in and start the SMART launch flow.
