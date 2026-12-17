@@ -1021,8 +1021,53 @@
     function medicationLine(resource) {
       var validity = resource.dispenseRequest && resource.dispenseRequest.validityPeriod;
       var details = [];
+      var dosage = (resource.dosageInstruction || [])[0];
+      var statusLabels = {
+        active: "Active",
+        "on-hold": "On hold",
+        cancelled: "Cancelled",
+        completed: "Completed",
+        "entered-in-error": "Entered in error",
+        stopped: "Stopped",
+        draft: "Draft",
+        unknown: "Status unknown"
+      };
+
+      if (resource.status) details.push("Status: " + (statusLabels[resource.status] || resource.status));
+      if (dosage) {
+        if (dosage.text) {
+          details.push("Instructions: " + dosage.text);
+        } else {
+          var dose = (dosage.doseAndRate || []).map(function (entry) {
+            var quantity = entry.doseQuantity;
+            if (!quantity || quantity.value == null) return "";
+            return quantity.value + " " + (quantity.unit || quantity.code || "");
+          }).filter(Boolean)[0];
+          if (dose) details.push("Dose: " + dose);
+          var route = codeText(dosage.route);
+          if (route) details.push("How to take: " + route);
+          var timing = dosage.timing && dosage.timing.repeat;
+          if (timing) {
+            var frequency = timing.frequency;
+            var period = timing.period;
+            var periodUnit = timing.periodUnit;
+            if (frequency && period && periodUnit) {
+              details.push("Schedule: " + frequency + " time(s) every " + period + " " + periodUnit);
+            } else if (frequency && periodUnit) {
+              details.push("Schedule: " + frequency + " time(s) per " + periodUnit);
+            }
+          }
+          if (dosage.asNeededBoolean === true) details.push("Take as needed");
+          else if (dosage.asNeededCodeableConcept) details.push("As needed: " + codeText(dosage.asNeededCodeableConcept));
+        }
+      }
+      if (resource.requester && resource.requester.display) details.push("Prescribed by: " + resource.requester.display);
       if (validity && validity.start) details.push("Start: " + formatRecordDate(validity.start));
       if (validity && validity.end) details.push("End: " + formatRecordDate(validity.end));
+      var dispense = resource.dispenseRequest;
+      if (dispense && dispense.numberOfRepeatsAllowed != null) {
+        details.push("Refills allowed: " + dispense.numberOfRepeatsAllowed);
+      }
       return {
         name: medicationName(resource),
         detail: details.join(" · "),
