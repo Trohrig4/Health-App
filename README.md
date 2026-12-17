@@ -4,7 +4,7 @@ A patient-facing app designed to make it easy for people to retrieve and access 
 
 The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a static website with GitHub Pages. It displays the information returned for the signed-in patient; it does not guarantee that the connected record contains every result or health record.
 
-**Live app:** https://trohrig4.github.io/Health-App/  
+**Live app:** https://trohrig4.github.io/Health-App/launc.html  
 **GitHub repository:** https://github.com/Trohrig4/Health-App
 
 > **Demo notice:** This project uses synthetic sandbox patient data. It is for learning and demonstration, not for real medical care. The sharing feature uses a public demonstration service; only share generated links with people you trust.
@@ -15,7 +15,7 @@ The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a s
 
 You do not need to install software or enter a client secret to try the deployed app.
 
-1. Open the [SMART Patient App welcome page](https://trohrig4.github.io/Health-App/).
+1. Open the [SMART Patient App welcome page](https://trohrig4.github.io/Health-App/launch.html).
 2. Read the welcome message, then select **Continue to secure sign-in**. The app does not start authorization until you click this button.
 3. The app starts a **patient standalone launch** against the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/).
 4. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
