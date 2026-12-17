@@ -354,3 +354,10 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Expanded the patient experience documentation to mention top navigation, the health timeline, medication details when supplied by FHIR, lab-history charts when enough dated results exist, and the session-only sharing history.
 - Preserved the assignment requirement sections, FHIR resource descriptions, scope explanations, security notes, and sharing limitations.
 - **Testing:** Documentation reviewed against the current `launch.html` and `index.html` source; browser testing of the deployed README instructions is pending user confirmation.
+
+
+### 62. Update README app and sign-in links — 2026-12-16
+- **README commit:** [ceae94a](https://github.com/Trohrig4/Health-App/commit/ceae94a10761578536158a6a4e88e8f6e65fd5fa)
+- Changed the Live app link and the first launch/sign-in instruction to point to the GitHub Pages root URL: https://trohrig4.github.io/Health-App/.
+- Kept the SMART redirect URI pointed at `index.html`, because that is the page that completes authorization after the sandbox sign-in.
+- **Testing:** Checked that no old `launch.html` app links remain in the README and that the configured redirect URI is unchanged. Live browser testing is pending user confirmation.
