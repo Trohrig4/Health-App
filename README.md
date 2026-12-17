@@ -4,7 +4,7 @@ A patient-facing app designed to make it easy for people to retrieve and access 
 
 The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a static website with GitHub Pages. It displays the information returned for the signed-in patient; it does not guarantee that the connected record contains every result or health record.
 
-**Live app:** https://trohrig4.github.io/Health-App/launc.html  
+**Live app:** https://trohrig4.github.io/Health-App/launch.html  
 **GitHub repository:** https://github.com/Trohrig4/Health-App
 
 > **Demo notice:** This project uses synthetic sandbox patient data. It is for learning and demonstration, not for real medical care. The sharing feature uses a public demonstration service; only share generated links with people you trust.
