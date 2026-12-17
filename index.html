@@ -192,8 +192,13 @@
 
       <nav class="patient-nav" aria-label="Main navigation">
         <a href="#dashboard-start">Home</a>
-        <a href="#records-start">My records</a>
-        <a href="#health-timeline">Health timeline</a>
+        <a href="#allergies-section">Allergies</a>
+        <a href="#problems-section">Health concerns</a>
+        <a href="#medications-section">Medications</a>
+        <a href="#immunizations-section">Vaccinations</a>
+        <a href="#results-section">Lab results</a>
+        <a href="#record-search">Search</a>
+        <a href="#health-timeline">Timeline</a>
         <a href="#share-start">Share</a>
       </nav>
       <div id="dashboard-start"></div>
@@ -215,25 +220,17 @@
         <div class="overview-card"><span class="overview-icon" aria-hidden="true">▤</span><strong>Health concerns</strong><span class="overview-count" id="count-problems">—</span><small>Records available</small></div>
       </section>
       <p id="data-refreshed" class="data-refreshed" role="status">Information retrieval time will appear here after your records load.</p>
-      <section class="dashboard-panel quick-actions" aria-label="Quick actions">
-        <h2>What would you like to do?</h2>
-        <div class="quick-action-links">
-          <a class="secondary-button" href="#records-start">View my records</a>
-          <a class="secondary-button" href="#health-timeline">Explore my timeline</a>
-          <a class="primary-button" href="#share-start">Share my information</a>
-        </div>
-      </section>
       <section class="dashboard-panel" aria-labelledby="latest-heading">
         <h2 id="latest-heading">Your latest lab results</h2>
         <ul id="latest-results" class="latest-list"><li class="muted">Loading your results…</li></ul>
       </section>
-      <section class="section-card" aria-labelledby="allergies-heading">
+      <section id="allergies-section" class="section-card" aria-labelledby="allergies-heading">
         <div class="section-heading"><span class="section-icon" aria-hidden="true">⚠</span><h2 id="allergies-heading">Allergies</h2></div>
         <div class="section-content"><ul id="allergies" class="record-list"></ul></div>
       </section>
       <p class="muted" style="margin:.75rem 0">A section may show no returned records or may be unavailable if the health system could not provide it. An empty result does not confirm that no health information exists.</p>
       <div id="records-start" class="records-heading"><h2>Explore your health information</h2><p>Open a section to see the details and dates recorded in your health history.</p></div>
-      <section class="dashboard-panel record-search" aria-labelledby="record-search-heading">
+      <section id="record-search" class="dashboard-panel record-search" aria-labelledby="record-search-heading">
         <h2 id="record-search-heading">Search your health records</h2>
         <label for="record-search-input">Search lab tests, medications, vaccinations, allergies, or health concerns</label>
         <input id="record-search-input" type="search" placeholder="For example, cholesterol or medication name" autocomplete="off">
@@ -241,10 +238,10 @@
         <p id="record-search-status" class="muted" role="status" aria-live="polite"></p>
         <ul id="record-search-results" class="record-list" aria-label="Matching health records"></ul>
       </section>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
-      <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
+      <details id="problems-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
+      <details id="medications-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
+      <details id="immunizations-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
+      <details id="results-section" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">⌁</span>Lab results &amp; measurements</span></summary><div class="section-content"><ul id="results" class="record-list"></ul></div></details>
       <details id="share-start" class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">↗</span>Share My Health Information</span></summary>
         <div class="section-content"><div class="share-panel-intro"><h2>Share My Health Information</h2><p>Choose which parts of your health summary to include, review your choices, and create a link or QR code for a healthcare professional.</p><div class="share-how-it-works"><strong>What happens when you share?</strong><ol><li>Your patient details are included automatically. You choose which other sections to add.</li><li>Review the preview before creating the link.</li><li>The selected summary is encrypted and placed on a demonstration sharing service. Your recipient opens the link or scans the QR code in a compatible viewer to read the summary.</li></ol></div></div><p class="muted">Important: This project uses synthetic sandbox data and a public demonstration sharing service, not a production medical-record system. Anyone with the link or QR code may be able to access the summary. Share it only with a trusted recipient. The expiry setting is a reminder and may not stop access after that time.</p>
           <div class="expiry-control"><label for="share-expiry">Link expiry reminder</label><select id="share-expiry"><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="0">No expiry reminder</option></select></div>
