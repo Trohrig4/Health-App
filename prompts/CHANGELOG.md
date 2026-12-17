@@ -236,6 +236,7 @@ At the time this history was written, the project is a patient-facing SMART on F
 - Patient-specific reads of Patient, Observation, Condition, AllergyIntolerance, MedicationRequest, and Immunization.
 - A patient dashboard, records sections, navigation, and expandable health timeline.
 - Patient-friendly lab cards with results, units, dates, and plain-language test explanations; supported U.S. unit conversions. Reference ranges are not displayed.
+- Dashboard overview counts for labs, medications, vaccinations, allergies, and health concerns; current-visit retrieval timestamp; quick links to records, timeline, and sharing.
 - Separate handling for empty and unavailable data.
 - Patient-controlled selection and preview of sections for sharing.
 - Encrypted SMART Health Link and QR-code creation using a public demonstration hosting/viewer service.
