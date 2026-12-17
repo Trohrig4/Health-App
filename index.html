@@ -138,13 +138,6 @@
     .lab-value-line { display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; margin:.55rem 0 .35rem; }
     .lab-value { font-size:1.55rem; font-weight:750; line-height:1.2; }
     .lab-unit { color:var(--muted); font-size:.9rem; }
-    .lab-status { display:inline-flex; align-items:center; border-radius:999px; padding:.2rem .6rem; font-size:.78rem; font-weight:700; background:#edf5f1; color:#28675b; }
-    .lab-status.outside { background:#fff3e8; color:#94501c; }
-    .lab-range { margin-top:.75rem; }
-    .lab-range-labels { display:flex; justify-content:space-between; gap:.5rem; color:var(--muted); font-size:.78rem; }
-    .lab-range-track { position:relative; height:.55rem; margin:.45rem .1rem .3rem; border-radius:999px; background:linear-gradient(90deg,#f4d9c9 0%,#d8eee2 18%,#d8eee2 82%,#f4d9c9 100%); }
-    .lab-range-marker { position:absolute; top:50%; width:.95rem; height:.95rem; border:3px solid #fff; border-radius:50%; background:#176b60; box-shadow:0 0 0 1px #176b60; transform:translate(-50%,-50%); }
-    .lab-range-note { color:var(--muted); font-size:.8rem; margin:.45rem 0 0; }
     .lab-explanation { color:var(--muted); font-size:.85rem; margin:.45rem 0 0; }
     @media(max-width:520px) { .lab-card-top { display:block; } .lab-date { text-align:left; margin-top:.15rem; } }
 
@@ -156,10 +149,8 @@
       outline:3px solid #d18a27; outline-offset:3px;
     }
     .muted, .record-detail, .record-date, .timeline-date, .lab-date,
-    .lab-range-note, .lab-explanation, .dashboard-subtitle { color:#526967; }
-    .lab-status { font-size:.82rem; }
+    .lab-explanation, .dashboard-subtitle { color:#526967; }
     .lab-plain-language { margin:.55rem 0 0; color:#345550; font-size:.92rem; }
-    .lab-context-note { margin:.65rem 0 0; padding:.65rem .75rem; background:#f3f7f5; border-left:3px solid #8baea1; border-radius:.35rem; color:#405b56; font-size:.84rem; }
     .share-how-it-works { margin:.75rem 0 0; padding:.8rem 1rem; background:#f7faf8; border-radius:.65rem; color:#405b56; font-size:.9rem; }
     .share-how-it-works ol { margin:.35rem 0 0; padding-left:1.25rem; }
     .section-content, .dashboard-panel { line-height:1.6; }
@@ -213,7 +204,6 @@
       </section>
       <section class="dashboard-panel" aria-labelledby="latest-heading">
         <h2 id="latest-heading">Your latest lab results</h2>
-        <p class="lab-range-note">Reference ranges are guides, not diagnoses. Your result should be interpreted with your health history, symptoms, and the laboratory’s own guidance. If a lab-specific range is available, it is shown first; otherwise, a general adult estimate may be shown for some tests. These estimates may not fit every person and are not shown for anyone under 18.</p>
         <ul id="latest-results" class="latest-list"><li class="muted">Loading your results…</li></ul>
       </section>
       <section class="section-card" aria-labelledby="allergies-heading">
@@ -493,108 +483,6 @@
     }
 
 
-    // Use only the reference range supplied with this Observation. Do not invent a normal range.
-    function patientAgeYears(patient) {
-      if (!patient || !patient.birthDate) return null;
-      var birth = new Date(patient.birthDate + "T00:00:00");
-      if (isNaN(birth.getTime())) return null;
-      var today = new Date();
-      var age = today.getFullYear() - birth.getFullYear();
-      if (today.getMonth() < birth.getMonth() ||
-          (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age -= 1;
-      return age;
-    }
-
-    // General adult reference intervals for selected common tests.
-    // These are educational fallback values, not a substitute for the performing lab's interval.
-    function generalAdultRange(item, patient) {
-      var age = patientAgeYears(patient);
-      if (age == null || age < 18) return null;
-      var coding = item.code && item.code.coding || [];
-      var code = (coding.filter(function (entry) { return entry.system === "http://loinc.org"; })[0] || {}).code || "";
-      var gender = (patient.gender || "").toLowerCase();
-      var both = function (low, high, unit) { return { low: low, high: high, unit: unit }; };
-      var sexSpecific = function (male, female, unit) {
-        if (gender === "male") return both(male[0], male[1], unit);
-        if (gender === "female") return both(female[0], female[1], unit);
-        return null;
-      };
-      var ranges = {
-        "2951-2": both(137, 147, "mmol/L"),       // Sodium
-        "2823-3": both(3.4, 5.3, "mmol/L"),       // Potassium
-        "2075-0": both(99, 108, "mmol/L"),        // Chloride
-        "2028-9": both(22, 29, "mmol/L"),         // Carbon dioxide
-        "17861-6": both(8.7, 10.7, "mg/dL"),      // Calcium
-        "1751-7": both(3.5, 5.0, "g/dL"),         // Albumin
-        "6768-6": both(30, 125, "U/L"),           // Alkaline phosphatase
-        "1742-6": both(0, 40, "U/L"),             // ALT
-        "1920-8": both(3, 44, "U/L"),             // AST
-        "1975-2": both(0.2, 1.3, "mg/dL"),        // Total bilirubin
-        "2885-2": both(6.0, 8.2, "g/dL"),         // Total protein
-        "3094-0": both(8, 21, "mg/dL"),           // BUN
-        "6690-2": both(4.0, 10.0, "10*3/uL"),     // WBC; FHIR UCUM unit spelling
-        "787-2": both(82, 103, "fL"),             // MCV
-        "785-6": both(26, 34, "pg"),              // MCH
-        "786-4": both(30, 37, "g/dL"),            // MCHC
-        "777-3": both(150, 399, "10*3/uL"),       // Platelets; FHIR UCUM unit spelling
-        "21000-5": both(36.5, 45.9, "fL"),        // RDW-SD, adult male interval
-        "32623-1": both(7.4, 11.4, "fL"),         // MPV, adult male interval
-        "2571-8": both(50, 150, "mg/dL"),         // Triglycerides, general adult interval
-        "2085-9": both(40, 80, "mg/dL"),          // HDL, general adult reference interval
-        "18262-6": both(85, 125, "mg/dL"),        // LDL, general adult reference interval
-        "39156-5": both(18.5, 24.9, "kg/m2")      // Adult BMI screening category (not a lab range)
-      };;
-      if (code === "2160-0") return sexSpecific([0.75, 1.20], [0.65, 1.00], "mg/dL");
-      if (code === "789-8") return sexSpecific([4.50, 5.90], [4.00, 5.20], "10^6/uL");
-      if (code === "718-7") return sexSpecific([13.5, 17.5], [12.0, 16.0], "g/dL");
-      if (code === "4544-3") return sexSpecific([42, 54], [37, 47], "%");
-      return ranges[code] || null;
-    }
-
-    function observationRange(item, patient) {
-      var ranges = Array.isArray(item.referenceRange) ? item.referenceRange : [];
-      var range = ranges[0];
-      if (range && range.low && range.high &&
-          range.low.value != null && range.high.value != null) {
-        var low = usRangeQuantity(item, range.low);
-        var high = usRangeQuantity(item, range.high);
-        return {
-          low: low.value, high: high.value, unit: low.unit || high.unit || "",
-          lowRaw: Number(low.value), highRaw: Number(high.value),
-          text: range.text || "", source: "Lab-provided reference range"
-        };
-      }
-      if (range && range.text) {
-        return { text: range.text, source: "Lab-provided reference information" };
-      }
-
-      var fallback = generalAdultRange(item, patient);
-      if (!fallback) return null;
-      var quantity = usDisplayQuantity(item);
-      if (!quantity || !quantity.unit ||
-          quantity.unit.toLowerCase() !== fallback.unit.toLowerCase()) return null;
-      return {
-        low: fallback.low.toFixed(2), high: fallback.high.toFixed(2),
-        unit: fallback.unit, lowRaw: fallback.low, highRaw: fallback.high,
-        source: "General adult reference range"
-      };
-    }
-
-    function usRangeQuantity(item, quantity) {
-      var copy = {
-        code: item.code,
-        valueQuantity: quantity
-      };
-      return usDisplayQuantity(copy) || { value: quantity.value, unit: quantity.unit || "" };
-    }
-
-    function observationStatus(value, range) {
-      if (!range || !Number.isFinite(range.lowRaw) || !Number.isFinite(range.highRaw) || !Number.isFinite(Number(value))) return "";
-      if (Number(value) < range.lowRaw) return "Below the reference range";
-      if (Number(value) > range.highRaw) return "Above the reference range";
-      return "Within the reference range";
-    }
-
     // Short, plain-language descriptions for common lab tests. These explain the test,
     // not what an individual result means or what treatment a person needs.
     function patientLabExplanation(item) {
@@ -625,7 +513,7 @@
       return explanations[code] || "";
     }
 
-    function buildObservationCard(item, patient) {
+    function buildObservationCard(item) {
       var card = document.createElement("article");
       card.className = "lab-card";
       var line = resultLine(item);
@@ -664,58 +552,6 @@
       }
       card.appendChild(valueLine);
 
-      var range = observationRange(item, patient);
-      var status = observationStatus(quantity && quantity.value, range);
-      if (status) {
-        var badge = document.createElement("span");
-        badge.className = "lab-status" + (status === "Within the reference range" ? "" : " outside");
-        badge.textContent = status === "Within the reference range" ? "Within this range" :
-          (status === "Below the reference range" ? "Below this range" : "Above this range");
-        card.appendChild(badge);
-      }
-      if (range && Number.isFinite(range.lowRaw) && Number.isFinite(range.highRaw) && range.highRaw > range.lowRaw) {
-        var rangeBox = document.createElement("div");
-        rangeBox.className = "lab-range";
-        var labels = document.createElement("div");
-        labels.className = "lab-range-labels";
-        var low = document.createElement("span");
-        low.textContent = "Low: " + range.low + (range.unit ? " " + range.unit : "");
-        var high = document.createElement("span");
-        high.textContent = "High: " + range.high + (range.unit ? " " + range.unit : "");
-        labels.appendChild(low);
-        labels.appendChild(high);
-        var track = document.createElement("div");
-        track.className = "lab-range-track";
-        var marker = document.createElement("span");
-        marker.className = "lab-range-marker";
-        var numericValue = Number(quantity && quantity.value);
-        var position = Math.max(0, Math.min(100, ((numericValue - range.lowRaw) / (range.highRaw - range.lowRaw)) * 100));
-        marker.style.left = position + "%";
-        track.appendChild(marker);
-        rangeBox.appendChild(labels);
-        rangeBox.appendChild(track);
-        card.appendChild(rangeBox);
-        var sourceNote = document.createElement("p");
-        sourceNote.className = "lab-range-note";
-        sourceNote.textContent = range.source || "Reference range";
-        card.appendChild(sourceNote);
-        var context = document.createElement("p");
-        context.className = "lab-context-note";
-        context.textContent = range.source === "General adult reference range"
-          ? "This is a general adult estimate, not a personalized target. Reference values vary by laboratory and individual. A result outside this range does not by itself diagnose a condition."
-          : "This range was supplied with the lab result. A result outside it does not by itself diagnose a condition; discuss questions with your healthcare professional.";
-        card.appendChild(context);
-      } else if (range && range.text) {
-        var rangeNote = document.createElement("p");
-        rangeNote.className = "lab-range-note";
-        rangeNote.textContent = (range.source || "Reference information") + ": " + range.text;
-        card.appendChild(rangeNote);
-      } else {
-        var noRange = document.createElement("p");
-        noRange.className = "lab-range-note";
-        noRange.textContent = "A reference range was not included or is not available for this result. Without one, this page cannot label the result as high, low, or within range.";
-        card.appendChild(noRange);
-      }
       if (item.note && item.note.length) {
         var note = document.createElement("p");
         note.className = "lab-explanation";
