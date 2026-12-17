@@ -1,0 +1,67 @@
+# Project instructions for future changes
+
+## Project purpose
+
+This is a patient-facing SMART on FHIR application. Its purpose is to make it easier for patients to retrieve, review, understand, and selectively share health information returned by their electronic health record.
+
+- Repository: https://github.com/Trohrig4/Health-App
+- Deployed app: https://trohrig4.github.io/Health-App/launch.html
+- Sandbox: https://launch.smarthealthit.org/
+- FHIR version: R4
+- Hosting: GitHub Pages
+
+## Non-negotiable technical constraints
+
+- Keep the app as static HTML, CSS, and JavaScript files.
+- Keep GitHub Pages deployment.
+- Do not add React, a build step, a backend, or a new application folder.
+- Keep the existing files and their roles: `launch.html` starts SMART authorization; `index.html` completes the launch, retrieves data, and displays the patient experience. Other existing files include `health.html` and `.nojekyll`.
+- Continue using the FHIR JavaScript client from the CDN unless the user explicitly approves a change.
+- Use FHIR R4.
+- Keep FHIR access read-only. Do not add create, update, or delete operations.
+- Request only the resource types needed by the app: Patient, Observation, Condition, AllergyIntolerance, MedicationRequest, and Immunization.
+- Preserve the SMART authorization flow, patient context, existing scopes, redirect URI, and sharing functionality when making unrelated UI changes.
+- Do not add a client secret or expose access tokens, private keys, or other secrets.
+
+## Patient experience and display decisions
+
+- Keep the interface patient-facing, not provider-facing.
+- Use clear, plain-language labels and explanations.
+- Display only the signed-in patient.
+- Keep the current patient dashboard and navigation.
+- Keep Problems, Allergies, Medications, Immunizations, Labs & Observations, and the expandable Health Timeline.
+- Show record dates when supplied, with dates aligned on the right where the layout supports it.
+- Sort dated records newest to oldest; put undated records after dated records.
+- Round displayed numeric results to two decimal places.
+- Convert supported lab and observation values to U.S. units only when both the test code and source unit are recognized. Otherwise preserve the source value and unit.
+- Distinguish a successful search with no records from a failed/unavailable request. Never claim that a patient has no allergies or conditions merely because a request failed.
+- Use a FHIR-provided reference range when present. A general adult range is a fallback only for supported tests and appropriate adult patients; clearly label it as a general/educational range. Do not invent ranges for unsupported tests or pediatric results.
+
+## Patient-controlled sharing
+
+- Preserve the patient-controlled section selection, preview, encrypted SMART Health Link creation, and QR code.
+- Patient information is always included in the share.
+- The patient can select Problems, Allergies, Medications, Immunizations, and Labs & Observations.
+- Do not represent an unavailable section as successfully included.
+- Be clear that the current sharing service is a public demonstration service. Do not recommend sharing real patient information.
+- The selected expiry is currently an expiry reminder; do not claim that the demo host enforces expiry or supports server-side revocation.
+
+## Workflow expectations
+
+1. Before editing, inspect the current relevant file(s) and the latest repository state.
+2. Explain the proposed change briefly and keep it to one focused task.
+3. Make only the requested change. Do not silently redesign unrelated parts.
+4. Preserve existing working functionality and all constraints above.
+5. Check JavaScript syntax/static consistency where possible.
+6. Commit the change with a clear message.
+7. Tell the user exactly what changed and provide the commit link.
+8. Ask the user to test the deployed app before starting the next change.
+9. Record the change in `CHANGELOG.md`, including whether the user has confirmed it works.
+
+## Testing and accuracy notes
+
+- Do not claim a feature was browser-tested unless the user has actually tested it or a browser test was performed.
+- Some historical changes were confirmed by the user as working; other later changes were only statically checked. The change history marks known test feedback where available.
+- The app currently requests up to 20 records per clinical resource type and does not implement full pagination.
+- General adult reference ranges are educational estimates and can differ from the patient's laboratory's own ranges.
+- The app uses synthetic SMART Health IT sandbox records and is not for clinical care.
