@@ -90,6 +90,13 @@
     .overview-card strong { display:block; font-size:.92rem; }
     .overview-count { display:block; font-size:1.55rem; font-weight:750; line-height:1.25; margin:.2rem 0; }
     .overview-card small { color:var(--muted); }
+    .record-search label { display:block; margin:.45rem 0 .35rem; font-weight:650; font-size:.9rem; }
+    .record-search input { width:100%; min-height:2.9rem; padding:.7rem .85rem; border:1px solid #b9ccc5; border-radius:.65rem; color:var(--ink); background:#fff; font:inherit; }
+    .record-search input:focus { outline:3px solid #9bcfc0; outline-offset:2px; }
+    .record-search p { font-size:.85rem; }
+    .record-search .record-list:empty { display:none; }
+    .record-search .record-list li { padding:.8rem 0; border-top:1px solid #edf2ef; }
+    .search-result-type { display:block; color:var(--muted); font-size:.78rem; font-weight:650; margin-bottom:.12rem; }
     .data-refreshed { margin:.35rem 0 1rem; color:var(--muted); font-size:.84rem; }
     .quick-actions { margin-top:.75rem; }
     .quick-action-links { display:flex; flex-wrap:wrap; gap:.65rem; }
@@ -226,6 +233,14 @@
       </section>
       <p class="muted" style="margin:.75rem 0">A section may show no returned records or may be unavailable if the health system could not provide it. An empty result does not confirm that no health information exists.</p>
       <div id="records-start" class="records-heading"><h2>Explore your health information</h2><p>Open a section to see the details and dates recorded in your health history.</p></div>
+      <section class="dashboard-panel record-search" aria-labelledby="record-search-heading">
+        <h2 id="record-search-heading">Search your health records</h2>
+        <label for="record-search-input">Search lab tests, medications, vaccinations, allergies, or health concerns</label>
+        <input id="record-search-input" type="search" placeholder="For example, cholesterol or medication name" autocomplete="off">
+        <p id="record-search-help" class="muted">Searches the records currently loaded for this visit. It does not request additional information from your health system.</p>
+        <p id="record-search-status" class="muted" role="status" aria-live="polite"></p>
+        <ul id="record-search-results" class="record-list" aria-label="Matching health records"></ul>
+      </section>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">▤</span>Health concerns</span></summary><div class="section-content"><ul id="problems" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">＋</span>My medications</span></summary><div class="section-content"><ul id="medications" class="record-list"></ul></div></details>
       <details class="section-card"><summary><span class="summary-label"><span class="section-icon" aria-hidden="true">♧</span>My vaccinations</span></summary><div class="section-content"><ul id="immunizations" class="record-list"></ul></div></details>
@@ -290,6 +305,9 @@
     });
 
     document.getElementById("preview-share").addEventListener("click", renderSharePreview);
+    document.getElementById("record-search-input").addEventListener("input", function () {
+      renderRecordSearch(this.value);
+    });
 
     ["problems", "allergies", "medications", "immunizations", "results"].forEach(function (name) {
       document.getElementById("share-" + name).addEventListener("change", function () {
@@ -456,6 +474,87 @@
       renderObservationList("results", sortByMostRecent(data.results, function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }), data.sectionStatus.results);
       renderDashboard(data);
       renderHealthTimeline(data);
+    }
+
+    function renderRecordSearch(query) {
+      var resultsList = document.getElementById("record-search-results");
+      var status = document.getElementById("record-search-status");
+      resultsList.textContent = "";
+      var term = String(query || "").trim().toLowerCase();
+      if (!term) {
+        status.textContent = "Enter a word or phrase to search your loaded records.";
+        return;
+      }
+      if (!summary) {
+        status.textContent = "Your health records are still loading.";
+        return;
+      }
+
+      var groups = [
+        { key: "problems", type: "Health concern", items: summary.problems, name: function (item) { return codeText(item.code) || "Health concern"; }, date: function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }, detail: function () { return ""; } },
+        { key: "allergies", type: "Allergy", items: summary.allergies, name: function (item) { return codeText(item.code) || "Allergy"; }, date: function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }, detail: function () { return ""; } },
+        { key: "medications", type: "Medication", items: summary.medications, name: medicationName, date: function (item) { return item.authoredOn; }, detail: function (item) { return medicationLine(item).detail; } },
+        { key: "immunizations", type: "Vaccination", items: summary.immunizations, name: function (item) { return codeText(item.vaccineCode) || "Vaccination"; }, date: function (item) { return item.occurrenceDateTime || item.occurrenceString; }, detail: function () { return ""; } },
+        { key: "results", type: "Lab or measurement", items: summary.results, name: function (item) { return resultLine(item).name || "Lab or measurement"; }, date: function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }, detail: function (item) { return resultLine(item).detail || ""; } }
+      ];
+      var matches = [];
+      var unavailable = [];
+      groups.forEach(function (group) {
+        if (summary.sectionStatus[group.key] === "unavailable") {
+          unavailable.push(group.type.toLowerCase());
+          return;
+        }
+        group.items.forEach(function (item) {
+          var searchable = JSON.stringify(item).toLowerCase();
+          if (searchable.indexOf(term) >= 0) {
+            matches.push({ group: group, item: item, name: group.name(item), date: group.date(item), detail: group.detail(item) });
+          }
+        });
+      });
+      matches.sort(function (a, b) {
+        var aDate = a.date ? Date.parse(a.date) : NaN;
+        var bDate = b.date ? Date.parse(b.date) : NaN;
+        if (Number.isFinite(aDate) && Number.isFinite(bDate)) return bDate - aDate;
+        if (Number.isFinite(aDate)) return -1;
+        if (Number.isFinite(bDate)) return 1;
+        return a.group.type.localeCompare(b.group.type);
+      });
+
+      status.textContent = matches.length
+        ? matches.length + " matching record" + (matches.length === 1 ? "" : "s") + " found."
+        : "No matching records were found in the sections that loaded.";
+      if (unavailable.length) {
+        status.textContent += " Some sections could not be searched because they were unavailable: " + unavailable.join(", ") + ".";
+      }
+      matches.forEach(function (match) {
+        var li = document.createElement("li");
+        var type = document.createElement("span");
+        type.className = "search-result-type";
+        type.textContent = match.group.type;
+        li.appendChild(type);
+        if (match.group.key === "results") {
+          li.appendChild(buildObservationCard(match.item, summary.patient));
+        } else {
+          var row = document.createElement("div");
+          row.className = "record-row";
+          var main = document.createElement("span");
+          main.className = "record-row-main";
+          main.textContent = match.name;
+          if (match.detail) {
+            var detail = document.createElement("span");
+            detail.className = "record-detail";
+            detail.textContent = match.detail;
+            main.appendChild(detail);
+          }
+          var date = document.createElement("span");
+          date.className = "record-date";
+          date.textContent = (match.group.key === "immunizations" ? "Date administered: " : "Date recorded: ") + formatRecordDate(match.date);
+          row.appendChild(main);
+          row.appendChild(date);
+          li.appendChild(row);
+        }
+        resultsList.appendChild(li);
+      });
     }
 
     function renderDashboard(data) {
