@@ -33,6 +33,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Do not add a separate dashboard quick-actions box unless the user asks for it.
 - Do not add a patient-facing search feature across health records unless the user explicitly asks to restore it.
 - Keep Problems, Allergies, Medications, Immunizations, Labs & Observations, and the expandable Health Timeline.
+- In Labs & Observations, show a trend chart only when at least two dated numeric results for the same test and displayed unit are available. Sort chart points oldest to newest, use supported U.S. unit conversions, and keep the individual result cards visible. Do not invent missing values or reference ranges.
 - Show record dates when supplied, with dates aligned on the right where the layout supports it.
 - Sort dated records newest to oldest; put undated records after dated records.
 - Round displayed numeric results to two decimal places.
