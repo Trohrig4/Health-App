@@ -693,8 +693,14 @@
         var tickText = svgElement("text", { x: left - 10, y: y + 4, "text-anchor": "end" }, svg);
         tickText.textContent = yValue.toFixed(2);
       }
+      var firstTimestamp = points[0].timestamp;
+      var lastTimestamp = points[points.length - 1].timestamp;
+      var dateSpan = lastTimestamp - firstTimestamp;
       var coordinates = points.map(function (point, pointIndex) {
-        return { x: points.length === 1 ? left + plotWidth / 2 : left + plotWidth * pointIndex / (points.length - 1), y: top + plotHeight * (max - point.value) / (max - min), point: point };
+        var x = dateSpan > 0
+          ? left + plotWidth * (point.timestamp - firstTimestamp) / dateSpan
+          : left + plotWidth * pointIndex / Math.max(1, points.length - 1);
+        return { x: x, y: top + plotHeight * (max - point.value) / (max - min), point: point };
       });
       svgElement("polyline", { points: coordinates.map(function (point) { return point.x + "," + point.y; }).join(" "), class: "trend-line" }, svg);
       coordinates.forEach(function (coordinate, pointIndex) {
