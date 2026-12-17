@@ -318,3 +318,8 @@ At the time this history was written, the project is a patient-facing SMART on F
 - No new FHIR requests or changes to the existing encryption/hosting flow.
 - **Testing:** Inline JavaScript syntax, unique HTML IDs, success-only history recording, and sign-out clearing checks passed. Browser testing is pending user confirmation.
 
+### 57. Clarify sharing history entry limit — 2026-12-16
+- **Code commit:** [0af1526](https://github.com/Trohrig4/Health-App/commit/0af15263fdf0300514cce5c336e433933d9c6c8c)
+- Updated the Sharing history description to explicitly state that only the 20 most recent entries are kept.
+- No behavior changes; the existing 20-entry cap remains unchanged.
+- **Testing:** Inline JavaScript syntax check passed. Browser testing is pending user confirmation.
