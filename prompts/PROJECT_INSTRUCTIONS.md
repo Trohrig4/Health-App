@@ -63,5 +63,4 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 - Do not claim a feature was browser-tested unless the user has actually tested it or a browser test was performed.
 - Some historical changes were confirmed by the user as working; other later changes were only statically checked. The change history marks known test feedback where available.
 - The app currently requests up to 20 records per clinical resource type and does not implement full pagination.
-- General adult reference ranges are educational estimates and can differ from the patient's laboratory's own ranges.
 - The app uses synthetic SMART Health IT sandbox records and is not for clinical care.
