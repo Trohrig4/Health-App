@@ -55,7 +55,7 @@ This is a patient-facing SMART on FHIR application. Its purpose is to make it ea
 ## Visual design direction
 
 - Keep the experience patient-first, welcoming, calm, and easy to understand rather than resembling a clinical provider workstation.
-- Use the shared soft sage/green, teal, warm off-white, and white palette established in the sign-in and dashboard redesign. Maintain readable contrast and visible keyboard focus.
+- Use the shared friendly blue palette established in the sign-in and dashboard redesign: deep navy, medium blue accents, pale blue surfaces, warm white, and muted slate-blue text. Maintain readable contrast and visible keyboard focus.
 - Keep the sign-in transition reassuring and explain that authentication takes place through the healthcare system; do not imply the app collects or stores the patient's password.
 - Preserve the SMART authorization flow and all existing app functionality during visual changes.
 
