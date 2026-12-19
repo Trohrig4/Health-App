@@ -339,13 +339,12 @@
   <script src="./js/lab-results.js"></script>
   <script src="./js/patient-data.js"></script>
   <script src="./js/health-display.js"></script>
+  <script src="./js/sharing.js"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
     var labHistoryGroups = [];
-    var sharingHistoryKey = "healthAppSharingHistory";
-    var sharingHistory = loadSharingHistory();
 
     initializePatientData({
       cameBackFromAuth: cameBackFromAuth,
@@ -393,86 +392,6 @@
         document.getElementById("share-status").textContent = error.message || String(error);
       });
     });
-
-    function getShareSelection() {
-      return {
-        problems: document.getElementById("share-problems").checked,
-        allergies: document.getElementById("share-allergies").checked,
-        medications: document.getElementById("share-medications").checked,
-        immunizations: document.getElementById("share-immunizations").checked,
-        results: document.getElementById("share-results").checked
-      };
-    }
-
-    function renderSharePreview() {
-      if (!summary) {
-        document.getElementById("share-status").textContent = "Your health information is still loading. Please try again.";
-        return;
-      }
-      var selection = getShareSelection();
-      var panel = document.getElementById("share-preview");
-      var patient = summary.patient;
-      document.getElementById("preview-patient").textContent =
-        formatName(patient) + " · " + (patient.birthDate || "Birth date not recorded") +
-        " · " + (patient.gender || "Gender not recorded") +
-        " · Patient information is always included";
-      var target = document.getElementById("preview-sections");
-      target.textContent = "";
-
-      var definitions = [
-        { key: "problems", title: "Problems", items: summary.problems, getDate: function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }, label: function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); } },
-        { key: "allergies", title: "Allergies", items: summary.allergies, getDate: function (item) { return item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start); }, label: function (item) { return datedLine(codeText(item.code), "Date recorded", item.recordedDate || item.onsetDateTime || (item.onsetPeriod && item.onsetPeriod.start)); } },
-        { key: "medications", title: "Medications", items: summary.medications, getDate: function (item) { return item.authoredOn; }, label: medicationLine },
-        { key: "immunizations", title: "Immunizations", items: summary.immunizations, getDate: function (item) { return item.occurrenceDateTime || item.occurrenceString; }, label: function (item) { return datedLine(codeText(item.vaccineCode), "Date administered", item.occurrenceDateTime || item.occurrenceString); } },
-        { key: "results", title: "Labs & Observations", items: summary.results, getDate: function (item) { return item.effectiveDateTime || (item.effectivePeriod && item.effectivePeriod.start) || item.issued; }, label: resultLine }
-      ];
-
-      var selectedCount = 0;
-      definitions.forEach(function (definition) {
-        if (!selection[definition.key]) return;
-        selectedCount += 1;
-        var section = document.createElement("div");
-        section.className = "preview-section";
-        var heading = document.createElement("h4");
-        heading.textContent = definition.title +
-          (summary.sectionStatus[definition.key] === "unavailable" ? " · Unavailable" : " (" + definition.items.length + ")");
-        section.appendChild(heading);
-        var list = document.createElement("ul");
-        var items = sortByMostRecent(definition.items, definition.getDate);
-        if (summary.sectionStatus[definition.key] === "unavailable") {
-          var unavailable = document.createElement("li");
-          unavailable.textContent = "This section could not be retrieved and will not be safe to share until it loads successfully.";
-          list.appendChild(unavailable);
-        } else if (!items.length) {
-          var empty = document.createElement("li");
-          empty.textContent = "No records were returned by the health record for this section.";
-          list.appendChild(empty);
-        } else {
-          items.forEach(function (item) {
-            var content = definition.label(item);
-            var line = document.createElement("li");
-            if (content && typeof content === "object") {
-              var detail = content.detail ? " · " + content.detail : "";
-              line.textContent = (content.name || "Unnamed") + detail + " · " +
-                (content.dateLabel || "Date") + ": " + (content.date || "Date not recorded");
-            } else {
-              line.textContent = content || "Unnamed";
-            }
-            list.appendChild(line);
-          });
-        }
-        section.appendChild(list);
-        target.appendChild(section);
-      });
-
-      if (!selectedCount) {
-        var none = document.createElement("p");
-        none.textContent = "No clinical sections selected. Only your patient information will be shared.";
-        target.appendChild(none);
-      }
-      panel.hidden = false;
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
 
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
     // then put that short manifest URL in the link. Spec:
@@ -965,13 +884,6 @@
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
       return age + " years";
-    }
-
-    function base64url(value) {
-      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-      var binary = "";
-      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
 
     function showError(error) {
