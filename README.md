@@ -89,70 +89,7 @@ The sandbox does not support a single request for a complete patient summary (`P
 
 ---
 
-## Requirement 3: SMART workflow and settings
-
-The app uses the `fhirclient` JavaScript library (version 3.0.1), loaded from a CDN. This library manages the technical sign-in process. In simple terms, it sends the patient to the sandbox to approve access, handles the return to the app, and prepares the app to make approved requests for health information.
-
-### Launch type and FHIR server (`iss`)
-
-This app uses a **patient standalone launch**. The patient begins at `launch.html`, outside a provider's electronic health record. That page builds the SMART Health IT R4 simulator address and passes it as `iss` (the FHIR server address). The SMART server provides the sign-in and token-service addresses through its discovery information. A token is what the app uses to prove that the patient approved access.
-
-### Client ID
-
-The client ID is `my_web_app`. It is the public name the sandbox uses to identify this app. It is not a password and is not the access token. Because this is a public website that runs in the patient's browser, it does not use or store a client secret in the repository.
-
-### Scopes
-
-The app requests these scopes in `launch.html`:
-
-| Scope | Why it is requested |
-| --- | --- |
-| `launch/patient` | Starts a patient standalone launch and asks the sandbox to establish patient context. |
-| `openid` | Requests OpenID Connect identity information as part of sign-in. |
-| `fhirUser` | Requests the identity of the user represented by the SMART launch. |
-| `patient/Patient.read` | Allows the app to read the patient's Patient resource. |
-| `patient/Condition.read` | Allows the app to read the patient's conditions. |
-| `patient/AllergyIntolerance.read` | Allows the app to read the patient's allergy information. |
-| `patient/MedicationRequest.read` | Allows the app to read the patient's medication requests. |
-| `patient/Immunization.read` | Allows the app to read the patient's immunizations. |
-| `patient/Observation.read` | Allows the app to read the patient's observations, including lab results. |
-
-These permissions are read-only: they allow the app to view the listed information, not create, change, or delete health records. The sandbox decides which requested permissions it grants. The permissions granted may be different from the permissions the app requested.
-
-### Redirect URI
-
-The redirect URI is `index.html` (the full website address appears in the launch settings table). After the patient approves access, the sandbox sends the browser back to this page. The address must match the app's configured redirect address so the sign-in process can finish.
-
-### Starting and completing authorization
-
-In `launch.html`, the welcome page displays a **Continue to secure sign-in** button. The app attaches the authorization call to that button's click event:
-
-```javascript
-continueButton.addEventListener("click", function () {
-  FHIR.oauth2.authorize({
-    clientId: "my_web_app",
-    scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-    redirectUri: "index.html",
-    iss: sandboxIss
-  });
-});
-```
-
-This means opening the welcome page alone does not redirect the patient. The SMART authorization process starts only after the patient chooses to continue. The page then shows a connecting status while the browser is sent to the sandbox. The patient signs in and approves the requested permissions. The sandbox then sends the browser back to `index.html` with a temporary authorization code. The code is part of the sign-in process; it is not the same as the access token used for FHIR requests.
-
-In `index.html`, the app calls:
-
-```javascript
-FHIR.oauth2.ready()
-  .then(loadSummary)
-  .then(showSummary);
-```
-
-When `FHIR.oauth2.ready()` runs, the `fhirclient` library finishes the authorization-code exchange: it securely sends the temporary code to the token service and obtains an access token when the exchange succeeds. The library prepares an authorized client for the app. The app then uses that client to request the patient's records. The patient context from the SMART launch helps ensure the requests are for the patient who signed in.
-
----
-
-## Requirement 4: Accurate and understandable information
+## Requirement 3: Accurate and understandable information
 
 The app aims to make health information easier for patients to find and understand:
 - Results and other records are organized into clearly named sections and can be opened from the top navigation.
@@ -171,7 +108,7 @@ The app treats two situations differently: a request that worked but found no re
 
 ---
 
-## Requirement 5: Responsible development
+## Requirement 4: Responsible development
 
 **Synthetic data:** The app uses synthetic patients from the SMART Health IT R4 simulator. It is not intended to access real patient records for this demonstration.
 
@@ -192,7 +129,7 @@ Do not use this demonstration to share real patient information.
 
 ---
 
-## Requirement 6: “Kill the Clipboard” patient sharing feature
+## Requirement 5: “Kill the Clipboard” patient sharing feature
 
 **This requirement applies to this project.** The app is patient-facing and includes an IPS-style summary, SMART Health Link, and QR code sharing.
 
