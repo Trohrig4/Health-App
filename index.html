@@ -337,6 +337,7 @@
     <p id="error" class="error" hidden></p>
   </main>
   <script src="./js/lab-results.js"></script>
+  <script src="./js/patient-data.js"></script>
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -345,17 +346,13 @@
     var sharingHistoryKey = "healthAppSharingHistory";
     var sharingHistory = loadSharingHistory();
 
-    FHIR.oauth2.ready()
-      .then(function (client) {
-        // Load the local LOINC reference before displaying Observation results.
-        // If the file is unavailable, continue using the FHIR-provided display as a fallback.
-        return Promise.all([loadLoincReference(), loadPatientExplanations()]).then(function () { return client; });
-      })
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
-      });
+    initializePatientData({
+      cameBackFromAuth: cameBackFromAuth,
+      loadLoincReference: loadLoincReference,
+      loadPatientExplanations: loadPatientExplanations,
+      onLoaded: showSummary,
+      onError: showError
+    });
 
     // Open expandable sections when a navigation link points to them.
     document.querySelectorAll(".patient-nav a[href^='#']").forEach(function (link) {
@@ -474,55 +471,6 @@
       }
       panel.hidden = false;
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    // The sandbox does not implement Patient/$summary. These reads are the
-    // sections of an International Patient Summary, scoped to the signed-in patient.
-    function loadSummary(client) {
-      var id = client.patient.id;
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
-        summary = {
-          patient: rows[0],
-          problems: rows[1].items,
-          allergies: rows[2].items,
-          medications: rows[3].items,
-          immunizations: rows[4].items,
-          results: rows[5].items,
-          sectionStatus: {
-            problems: rows[1].status,
-            allergies: rows[2].status,
-            medications: rows[3].status,
-            immunizations: rows[4].status,
-            results: rows[5].status
-          }
-        };
-        return summary;
-      });
-    }
-
-    // Keep a successful empty search distinct from a failed or unavailable search.
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          if (!bundle || bundle.resourceType !== "Bundle") {
-            throw new Error("The server did not return a FHIR Bundle.");
-          }
-          var items = ((bundle.entry) || [])
-            .map(function (entry) { return entry.resource; })
-            .filter(Boolean);
-          return { items: items, status: items.length ? "loaded" : "empty" };
-        })
-        .catch(function (error) {
-          // Do not turn request failures into empty result sets.
-          return { items: [], status: "unavailable", error: error };
-        });
     }
 
     function showSummary(data) {
