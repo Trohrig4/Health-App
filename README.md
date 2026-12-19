@@ -86,9 +86,40 @@ The `patient=` part of the request tells the FHIR server which patient's records
 
 The sandbox does not support a single request for a complete patient summary (`Patient/$summary`). Instead, the app requests each type of record separately and builds the selected summary in the browser.
 
+
 ---
 
-## Requirement 3: Accurate and understandable information
+## Requirement 3: SMART workflow and settings
+
+The app uses SMART on FHIR to connect to the FHIR server through a patient-authorized sign-in process. The workflow is split between `launch.html` and `index.html`.
+
+**How the sign-in workflow works**
+
+1. The patient opens `launch.html` and chooses **Continue to secure sign-in**.
+2. The app calls `FHIR.oauth2.authorize()`. This starts the SMART authorization process and sends the patient to the selected FHIR server.
+3. The patient signs in and selects a synthetic patient in the SMART Health IT sandbox.
+4. The sandbox redirects the browser to the app's registered redirect page, `index.html`.
+5. The app calls `FHIR.oauth2.ready()` to complete the return from authorization and prepare the authorized FHIR client.
+6. The app uses that client to read the signed-in patient's information and request the permitted clinical records.
+
+**What the SMART settings mean**
+
+| SMART setting | Purpose in this app |
+| --- | --- |
+| Launch type | Patient standalone: the patient starts the app independently rather than launching it from inside a provider's EHR. |
+| FHIR server URL (`iss`) | Identifies the FHIR server the app is connecting to. In this project, it is the SMART Health IT R4 simulator URL, including its launch configuration. |
+| Client ID | Identifies this app to the SMART authorization server. The configured value is `my_web_app`; it is a public identifier, not a password or secret. |
+| Scopes | Describe the access the app requests. The app requests patient context, sign-in identity information, and read access to the FHIR resources listed in Requirement 2. |
+| Redirect URI | Tells the authorization server where to return the browser after sign-in: `https://trohrig4.github.io/Health-App/index.html`. It must match the redirect URI registered for the app. |
+| FHIR version | R4, which defines the resource formats and interactions used by this project. |
+| Client type | Public browser-based client. There is no client secret because a secret cannot be kept confidential in a website's browser code. |
+
+**Authorization and access limits**
+
+The app requests read-only access to the listed resources. The requested scopes do not give it permission to create, edit, or delete patient records. The SMART client library handles the authorization response and browser-session token use. The app does not store patient records in its own backend because this project has no backend.
+
+
+## Requirement 4: Accurate and understandable information
 
 The app aims to make health information easier for patients to find and understand:
 - Results and other records are organized into clearly named sections and can be opened from the top navigation.
@@ -107,7 +138,7 @@ The app treats two situations differently: a request that worked but found no re
 
 ---
 
-## Requirement 4: Responsible development
+## Requirement 5: Responsible development
 
 **Synthetic data:** The app uses synthetic patients from the SMART Health IT R4 simulator. It is not intended to access real patient records for this demonstration.
 
@@ -128,7 +159,7 @@ Do not use this demonstration to share real patient information.
 
 ---
 
-## Requirement 5: “Kill the Clipboard” patient sharing feature
+## Requirement 6: “Kill the Clipboard” patient sharing feature
 
 **This requirement applies to this project.** The app is patient-facing and includes an IPS-style summary, SMART Health Link, and QR code sharing.
 
