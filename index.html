@@ -157,6 +157,7 @@
     .lab-card + .lab-card { margin-top:.75rem; }
     .lab-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
     .lab-name { font-weight:700; }
+    .lab-code-reference { display:block; margin-top:.15rem; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; }
     .lab-date { color:var(--muted); font-size:.82rem; text-align:right; }
     .lab-value-line { display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; margin:.55rem 0 .35rem; }
     .lab-value { font-size:1.55rem; font-weight:750; line-height:1.2; }
@@ -622,7 +623,11 @@
       top.className = "lab-card-top";
       var name = document.createElement("div");
       name.className = "lab-name";
-      name.textContent = codeText(item.code) || "Lab result or measurement";
+      name.textContent = observationName(item.code);
+      var codeReference = document.createElement("span");
+      codeReference.className = "lab-code-reference";
+      codeReference.textContent = observationCodeReference(item.code);
+      name.appendChild(codeReference);
       var date = document.createElement("div");
       date.className = "lab-date";
       date.textContent = (line.dateLabel || "Date taken") + ": " + (line.date || "Date not recorded");
@@ -1147,6 +1152,58 @@
       return (coding && (coding.display || coding.code)) || "";
     }
 
+    // Use a patient-friendly name for recognized LOINC observations.
+    // Keep unknown codes visible as references rather than presenting them as test names.
+    function observationName(codeable) {
+      if (!codeable) return "Test name unavailable";
+      if (codeable.text && codeable.text.trim()) return codeable.text.trim();
+
+      var codings = Array.isArray(codeable.coding) ? codeable.coding : [];
+      var loinc = codings.filter(function (coding) {
+        return coding.system === "http://loinc.org";
+      })[0];
+
+      var loincNames = {
+        "8302-2": "Height",
+        "29463-7": "Body weight",
+        "39156-5": "Body mass index (BMI)",
+        "55284-4": "Blood pressure",
+        "8480-6": "Systolic blood pressure",
+        "8462-4": "Diastolic blood pressure",
+        "4548-4": "Hemoglobin A1c",
+        "2345-7": "Blood glucose",
+        "2339-0": "Blood glucose",
+        "1558-6": "Fasting blood glucose",
+        "2093-3": "Total cholesterol",
+        "2085-9": "HDL cholesterol",
+        "13457-7": "LDL cholesterol",
+        "2571-8": "Triglycerides",
+        "2160-0": "Creatinine",
+        "718-7": "Hemoglobin",
+        "6690-2": "White blood cell count",
+        "8310-5": "Body temperature"
+      };
+
+      if (loinc && loincNames[loinc.code]) return loincNames[loinc.code];
+
+      var displayedCoding = codings.filter(function (coding) {
+        return coding.display && coding.display.trim() &&
+          coding.display.trim() !== String(coding.code || "").trim();
+      })[0];
+      return displayedCoding ? displayedCoding.display.trim() : "Test name unavailable";
+    }
+
+    function observationCodeReference(codeable) {
+      var codings = codeable && Array.isArray(codeable.coding) ? codeable.coding : [];
+      var references = codings.filter(function (coding) {
+        return coding.code;
+      }).map(function (coding) {
+        var systemName = coding.system === "http://loinc.org" ? "LOINC" : (coding.system || "code system");
+        return systemName + ": " + coding.code;
+      });
+      return references.length ? "FHIR code reference: " + references.join("; ") : "FHIR code reference unavailable";
+    }
+
     function medicationName(resource) {
       return codeText(resource.medicationCodeableConcept)
         || (resource.medicationReference && resource.medicationReference.display)
@@ -1278,7 +1335,7 @@
     }
 
     function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
+      var name = observationName(resource.code);
       var quantity = usDisplayQuantity(resource);
       var value = name;
       if (quantity) {
