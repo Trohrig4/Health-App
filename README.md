@@ -127,6 +127,24 @@ Some features include:
 - Short, plain-language explanations for common lab tests.
 - Conversion of certain recognized measurements into familiar U.S. units. If the app cannot confidently identify a supported conversion, it keeps the original value and unit.
 
+### How are lab tests explained?
+
+The app uses LOINC (Logical Observation Identifiers Names and Codes) to help identify laboratory tests consistently. Different healthcare systems may use different wording for the same test, so the LOINC code provides a standardized way to recognize what is being measured.
+
+Instead of writing every LOINC code and its details directly into the JavaScript, the app uses a separate reference file named `loinc-reference.csv`. This keeps the application code shorter and makes the reference information easier to maintain.
+
+The process works like this:
+
+1. When the dashboard loads, the app fetches `loinc-reference.csv` and reads its LOINC codes, components, properties, sample systems, and common names.
+2. When the app processes a patient's Observation, it looks for the LOINC code in that FHIR resource.
+3. The app first checks whether a manually written, patient-friendly explanation exists for that code. These curated explanations take priority because they can describe common tests in clearer everyday language.
+4. If there is no curated explanation, the app uses the reference file's component and sample-system information to create a basic description of what the test measures.
+5. If the app cannot find enough reference information to create an explanation, it leaves the explanation blank. The original lab result can still be displayed.
+
+The reference file is loaded before the patient summary is processed so that the lookup information is available when lab results are displayed.
+
+These descriptions explain what a test measures; they do not interpret an individual result, diagnose a condition, or replace medical advice. The automatic descriptions may also contain technical terms because the reference information is not a complete patient-friendly definition for every LOINC code.
+
 ### What if a section is empty or does not load?
 
 An empty section does not always mean the patient has no information about that topic. The connected sandbox may not have any records for that section, or the information may not have been included in the response.
@@ -193,6 +211,7 @@ These are future improvements, not features that are currently complete. Until t
 | --- | --- |
 | `launch.html` | Displays the welcome page and starts SMART sign-in. |
 | `index.html` | Receives the patient after sign-in, retrieves health information, displays the dashboard, and creates share links and QR codes. |
+| `loinc-reference.csv` | Reference data used to look up LOINC test names and details for lab explanations. |
 | `health.html` | A simple page used to check that static hosting is working. |
 | `.nojekyll` | Helps GitHub Pages serve the repository files as they are. |
 | `README.md` | This guide to the project, how to try it, and how it works. |
