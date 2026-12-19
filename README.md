@@ -17,14 +17,13 @@ You do not need to install software or enter a client secret to try the deployed
 
 1. Open the [SMART Patient App welcome page](https://trohrig4.github.io/Health-App/launch.html).
 2. Read the welcome message, then select **Continue to secure sign-in**. The app does not start authorization until you click this button.
-3. The app starts a **patient standalone launch** against the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/).
-4. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
-5. The sandbox sends you back to the app at `index.html`.
-6. After sign-in, the app should show the patient's name and health dashboard.
-7. Use the top navigation to open Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share.
-8. In Lab results, review individual results and any available lab-history charts. A chart needs at least two dated numeric results for the same test.
-9. To try sharing, open **Share My Health Information**, choose the sections to include, select an expiry reminder, and choose **Preview what I'll share**. Then select **Create my health sharing link**. The app should display a link and QR code.
-10. Open the generated link or scan the QR code to see the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
+3. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
+4. The sandbox sends you back to the app at `index.html`.
+5. After sign-in, the app should show the patient's name and health dashboard.
+6. Use the top navigation to open Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share.
+7. In Lab results, review individual results and any available lab-history charts. A chart needs at least two dated numeric results for the same test.
+8. To try sharing, open **Share My Health Information**, choose the sections to include, select an expiry reminder, and choose **Preview what I'll share**. Then select **Create my health sharing link**. The app should display a link and QR code.
+9. Open the generated link or scan the QR code to see the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
 
 **Launch settings used by the app**
 
