@@ -82,7 +82,9 @@ The sandbox does not provide the complete patient summary through one request, s
 SMART on FHIR provides the sign-in and permission process that allows the app to connect to a patient's information. The project uses two main files:
 
 - **`launch.html`:** Shows the welcome page and starts the sign-in process when the patient selects **Continue to secure sign-in**.
-- **`index.html`:** Receives the patient after sign-in, connects to the FHIR server, retrieves the permitted information, and displays the dashboard.
+- **`index.html`:** Receives the patient after sign-in and coordinates the page. It loads the JavaScript files, starts patient-data initialization, connects the data-loading process to the display functions, and wires up page interactions.
+
+The work is separated across JavaScript files in the `js/` folder. In particular, `patient-data.js` completes the authorized FHIR connection and retrieves the patient's records; `health-display.js` displays the retrieved information.
 
 ### The sign-in process, step by step
 
@@ -91,7 +93,7 @@ SMART on FHIR provides the sign-in and permission process that allows the app to
 3. The patient signs in and chooses a sample patient.
 4. The sandbox sends the browser back to the app's return page, `index.html`.
 5. The app runs `FHIR.oauth2.ready()`. This completes the return from sign-in and prepares the authorized connection to the FHIR server.
-6. The app uses that connection to request the patient's permitted health information.
+6. The app calls `initializePatientData()` in `js/patient-data.js`. That function uses the authorized connection to request the patient's permitted health information. After the data is retrieved, it calls the display callback supplied by `index.html`, which runs `showSummary()` in `js/health-display.js`.
 
 ### What do the SMART settings mean?
 
@@ -131,14 +133,14 @@ Some features include:
 
 The app uses LOINC (Logical Observation Identifiers Names and Codes) to help identify laboratory tests consistently. Different healthcare systems may use different wording for the same test, so the LOINC code provides a standardized way to recognize what is being measured.
 
-Instead of writing every LOINC code and its details directly into the JavaScript, the app uses a separate reference file named `loinc-reference.csv`. This keeps the application code shorter and makes the reference information easier to maintain.
+Instead of writing every LOINC code and its details directly into the JavaScript, the app uses two separate CSV files: `loinc-reference.csv` for LOINC reference details and `loinc-patient-explanations.csv` for curated, patient-friendly explanations. This keeps the application code shorter and makes the reference information easier to maintain.
 
 The process works like this:
 
-1. When the dashboard loads, the app fetches `loinc-reference.csv` and reads its LOINC codes, components, properties, sample systems, and common names.
+1. The shared helper functions in `js/helpers.js` load `loinc-reference.csv` and `loinc-patient-explanations.csv` before the patient summary is processed.
 2. When the app processes a patient's Observation, it looks for the LOINC code in that FHIR resource.
-3. The app first checks whether a manually written, patient-friendly explanation exists for that code. These curated explanations take priority because they can describe common tests in clearer everyday language.
-4. If there is no curated explanation, the app uses the reference file's component and sample-system information to create a basic description of what the test measures.
+3. The app first checks the curated explanation CSV for a patient-friendly explanation for that code. These explanations take priority because they can describe common tests in clearer everyday language.
+4. If there is no curated explanation, the app uses the LOINC reference information, such as the component and sample-system details, to create a basic description of what the test measures.
 5. If the app cannot find enough reference information to create an explanation, it leaves the explanation blank. The original lab result can still be displayed.
 
 The reference file is loaded before the patient summary is processed so that the lookup information is available when lab results are displayed.
@@ -210,8 +212,14 @@ These are future improvements, not features that are currently complete. Until t
 | File | What it does |
 | --- | --- |
 | `launch.html` | Displays the welcome page and starts SMART sign-in. |
-| `index.html` | Receives the patient after sign-in, retrieves health information, displays the dashboard, and creates share links and QR codes. |
-| `loinc-reference.csv` | Reference data used to look up LOINC test names and details for lab explanations. |
+| `index.html` | Main page after SMART sign-in. Loads the app's scripts, starts patient-data initialization, and connects page interactions to the appropriate functions. |
+| `js/helpers.js` | Shared helper functions, formatting, LOINC lookups, and loading/parsing the CSV reference files. |
+| `js/patient-data.js` | Completes the authorized FHIR session and retrieves the patient's FHIR resources. |
+| `js/health-display.js` | Builds and displays the patient dashboard and health timeline. |
+| `js/lab-results.js` | Builds lab result displays and lab-history charts. |
+| `js/sharing.js` | Handles share selection, preview, FHIR summary creation, encryption, sharing links, and QR codes. |
+| `loinc-reference.csv` | LOINC reference data used to identify tests and support basic test descriptions. |
+| `loinc-patient-explanations.csv` | Curated patient-friendly explanations for selected LOINC codes. |
 | `health.html` | A simple page used to check that static hosting is working. |
 | `.nojekyll` | Helps GitHub Pages serve the repository files as they are. |
 | `README.md` | This guide to the project, how to try it, and how it works. |
