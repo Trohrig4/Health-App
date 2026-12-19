@@ -345,6 +345,11 @@
     var sharingHistory = loadSharingHistory();
 
     FHIR.oauth2.ready()
+      .then(function (client) {
+        // Load the local LOINC reference before displaying Observation results.
+        // If the file is unavailable, continue using the FHIR-provided display as a fallback.
+        return loadLoincReference().then(function () { return client; });
+      })
       .then(loadSummary)
       .then(showSummary)
       .catch(function (error) {
@@ -1152,8 +1157,58 @@
       return (coding && (coding.display || coding.code)) || "";
     }
 
-    // Use a patient-friendly name for recognized LOINC observations.
-    // Keep unknown codes visible as references rather than presenting them as test names.
+    // LOINC names are loaded from the local CSV file in the repository.
+    // This avoids hardcoding individual LOINC codes in the application.
+    var loincNameMap = Object.create(null);
+
+    function loadLoincReference() {
+      return fetch("./loinc-reference.csv")
+        .then(function (response) {
+          if (!response.ok) throw new Error("LOINC reference file could not be loaded.");
+          return response.text();
+        })
+        .then(function (csv) {
+          var lines = csv.split(/\\r?\\n/);
+          if (!lines.length) return;
+          lines.slice(1).forEach(function (line) {
+            if (!line) return;
+            var fields = parseLoincCsvLine(line);
+            if (fields.length >= 2 && fields[0] && fields[1]) {
+              loincNameMap[fields[0].trim()] = fields[1].trim();
+            }
+          });
+        })
+        .catch(function (error) {
+          console.warn("LOINC reference lookup is unavailable; using FHIR-provided names when possible.", error);
+        });
+    }
+
+    // Handle quoted CSV fields, including commas and escaped quotation marks.
+    function parseLoincCsvLine(line) {
+      var fields = [];
+      var value = "";
+      var inQuotes = false;
+      for (var i = 0; i < line.length; i += 1) {
+        var character = line[i];
+        if (character === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            value += '"';
+            i += 1;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (character === "," && !inQuotes) {
+          fields.push(value);
+          value = "";
+        } else {
+          value += character;
+        }
+      }
+      fields.push(value);
+      return fields;
+    }
+
+    // Prefer an explicit FHIR display, then the local LOINC common name.
     function observationName(codeable) {
       if (!codeable) return "Test name unavailable";
       if (codeable.text && codeable.text.trim()) return codeable.text.trim();
@@ -1163,28 +1218,9 @@
         return coding.system === "http://loinc.org";
       })[0];
 
-      var loincNames = {
-        "8302-2": "Height",
-        "29463-7": "Body weight",
-        "39156-5": "Body mass index (BMI)",
-        "55284-4": "Blood pressure",
-        "8480-6": "Systolic blood pressure",
-        "8462-4": "Diastolic blood pressure",
-        "4548-4": "Hemoglobin A1c",
-        "2345-7": "Blood glucose",
-        "2339-0": "Blood glucose",
-        "1558-6": "Fasting blood glucose",
-        "2093-3": "Total cholesterol",
-        "2085-9": "HDL cholesterol",
-        "13457-7": "LDL cholesterol",
-        "2571-8": "Triglycerides",
-        "2160-0": "Creatinine",
-        "718-7": "Hemoglobin",
-        "6690-2": "White blood cell count",
-        "8310-5": "Body temperature"
-      };
-
-      if (loinc && loincNames[loinc.code]) return loincNames[loinc.code];
+      if (loinc && loinc.code && loincNameMap[loinc.code]) {
+        return loincNameMap[loinc.code];
+      }
 
       var displayedCoding = codings.filter(function (coding) {
         return coding.display && coding.display.trim() &&
