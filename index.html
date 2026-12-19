@@ -618,7 +618,7 @@
         "Saliva": "saliva",
         "Sweat": "sweat"
       };
-      var component = details.component.replace(/\\s+/g, " ").trim();
+      var component = details.component.replace(/\s+/g, " ").trim();
       if (!component) return "";
       var specimen = specimenNames[details.system];
       return specimen
@@ -1211,7 +1211,7 @@
           return response.text();
         })
         .then(function (csv) {
-          var lines = csv.split(/\\r?\\n/);
+          var lines = csv.split(/\r?\n/);
           if (!lines.length) return;
           var headers = parseLoincCsvLine(lines[0]).map(function (header) { return header.trim(); });
           var codeIndex = headers.indexOf("LOINC_NUM");
