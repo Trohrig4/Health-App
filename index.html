@@ -594,11 +594,17 @@
     // not what an individual result means or what treatment a person needs.
     function patientLabExplanation(item) {
       var coding = item.code && item.code.coding || [];
-      var code = (coding.filter(function (entry) { return entry.system === "http://loinc.org"; })[0] || {}).code || "";
+      var code = (coding.filter(function (entry) {
+        return entry.system === "http://loinc.org";
+      })[0] || {}).code || "";
+
+      // These are short explanations of what a test measures, not interpretations
+      // of a person's result or recommendations about treatment.
       var explanations = {
-        "2571-8": "Triglycerides are a type of fat in your blood. The level can be affected by meals, medicines, and overall health.",
-        "2085-9": "HDL is often called “good” cholesterol because it helps carry cholesterol away from the bloodstream.",
-        "18262-6": "LDL is often called “bad” cholesterol because higher levels can contribute to plaque buildup in arteries.",
+        "2571-8": "Triglycerides are a type of fat in your blood. Levels can be affected by meals, medicines, and overall health.",
+        "2085-9": "HDL is often called “good” cholesterol. It helps carry cholesterol away from the bloodstream.",
+        "18262-6": "LDL is often called “bad”” cholesterol. Higher levels can contribute to plaque buildup in arteries.",
+        "13457-7": "This test measures LDL cholesterol, often called “bad” cholesterol. Higher levels can contribute to plaque buildup in arteries.",
         "21000-5": "RDW-SD describes how much your red blood cells vary in size. It is interpreted along with other blood count results.",
         "777-3": "Platelets are blood cells that help your blood form clots and stop bleeding.",
         "785-6": "MCH estimates the average amount of hemoglobin, the oxygen-carrying protein, in each red blood cell.",
@@ -612,15 +618,26 @@
         "8462-4": "Diastolic blood pressure is the pressure in your arteries between heartbeats.",
         "4548-4": "Hemoglobin A1c estimates your average blood sugar over roughly the past 2 to 3 months.",
         "2345-7": "This blood glucose test measures the amount of sugar in your blood at the time of the test.",
+        "2339-0": "This blood glucose test measures the amount of sugar in your blood at the time the sample was collected.",
+        "1558-6": "This fasting blood glucose test measures your blood sugar after a period without eating.",
         "2093-3": "Total cholesterol measures the overall amount of cholesterol in your blood.",
         "2160-0": "Creatinine is a waste product filtered by your kidneys. It is one measure used to assess kidney function.",
+        "3094-0": "Blood urea nitrogen (BUN) measures urea nitrogen, a waste product in your blood that your kidneys help remove.",
+        "2823-3": "Potassium is an electrolyte that helps your nerves, muscles, and heart work properly.",
+        "2951-2": "Sodium is an electrolyte that helps regulate fluid balance and supports nerve and muscle function.",
+        "2028-9": "This test measures carbon dioxide (bicarbonate) in your blood, which helps assess the body's acid-base balance.",
         "718-7": "Hemoglobin is the protein in red blood cells that carries oxygen around your body.",
-        "6690-2": "White blood cells help your body fight infections and respond to other conditions."
+        "4544-3": "Hematocrit is the percentage of your blood made up of red blood cells.",
+        "6690-2": "White blood cells help your body fight infections and respond to other conditions.",
+        "789-8": "Red blood cells carry oxygen from your lungs to the rest of your body.",
+        "787-2": "MCV describes the average size of your red blood cells.",
+        "786-4": "MCHC estimates the average concentration of hemoglobin inside your red blood cells.",
+        "8310-5": "Body temperature is a measurement of how warm your body is."
       };
       return explanations[code] || "";
     }
 
-    function buildObservationCard(item) {
+        function buildObservationCard(item) {
       var card = document.createElement("article");
       card.className = "lab-card";
       var line = resultLine(item);
