@@ -1,207 +1,208 @@
 # Patient Health Results & Sharing App
 
-A patient-facing app designed to make it easy for people to retrieve and access their health results. After signing in, patients can review available lab results, measurements, and other health information from their electronic health record in one easy-to-use place. They can also choose what information to include in a summary and share it with a healthcare professional through a link or QR code.
+## What is this app?
 
-The app connects to the SMART Health IT **FHIR R4 sandbox** and is hosted as a static website with GitHub Pages. It displays the information returned for the signed-in patient; it does not guarantee that the connected record contains every result or health record.
+This project is a patient-friendly way to view health information in one place. After signing in, a patient can review the information available in their electronic health record, including lab results, measurements, allergies, health concerns, medications, and immunizations.
 
-**Live app:** https://trohrig4.github.io/Health-App/launch.html  
-**GitHub repository:** https://github.com/Trohrig4/Health-App
+Patients can also choose which information they want to share with a healthcare professional. The app creates a summary that can be opened using a link or QR code.
 
-> **Demo notice:** This project uses synthetic sandbox patient data. It is for learning and demonstration, not for real medical care. The sharing feature uses a public demonstration service; only share generated links with people you trust.
+The goal is simple: make health information easier to find, understand, and share.
 
----
+**[Open the app](https://trohrig4.github.io/Health-App/launch.html)**  
+**[View the GitHub repository](https://github.com/Trohrig4/Health-App)**
 
-## Launch the app
-
-You do not need to install software or enter a client secret to try the deployed app.
-
-1. Open the [SMART Patient App welcome page](https://trohrig4.github.io/Health-App/launch.html).
-2. Read the welcome message, then select **Continue to secure sign-in**. The app does not start authorization until you click this button.
-3. When the sandbox opens, sign in/select a synthetic patient using the sandbox's patient sign-in screen.
-4. The sandbox sends you back to the app at `index.html`.
-5. After sign-in, the app should show the patient's name and health dashboard.
-6. Use the top navigation to open Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share.
-7. In Lab results, review individual results and any available lab-history charts. A chart needs at least two dated numeric results for the same test.
-8. To try sharing, open **Share My Health Information**, choose the sections to include, select an expiry reminder, and choose **Preview what I'll share**. Then select **Create my health sharing link**. The app should display a link and QR code.
-9. Open the generated link or scan the QR code to see the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
-
-**Launch settings used by the app**
-
-| Setting | Value |
-| --- | --- |
-| Launch type | Patient standalone |
-| FHIR version | R4 |
-| Sandbox | SMART Health IT |
-| Client ID | `my_web_app` |
-| Redirect URI | `https://trohrig4.github.io/Health-App/index.html` |
-| Client secret | None; this is a public browser-based client |
-| FHIR server URL (`iss`) | Built in `launch.html` using the SMART Health IT R4 simulator URL |
-
-The sandbox simulator URL includes an encoded launch configuration. The app passes that URL as the `iss` value when it starts authorization. No additional public configuration values need to be typed into the sandbox for the deployed app.
-
-If the sign-in page does not return to the app, check that GitHub Pages is enabled for the repository and that the redirect URL above matches the deployed app location.
+> **Demo only:** This project uses fictional patient information from the SMART Health IT sandbox. It is for learning and demonstration, not for real medical care. The sharing feature uses a public demonstration service. Do not use it to share real patient information.
 
 ---
 
-## Requirement 1: Working app and clear purpose
+## Try the app
 
-**Who is it for?** Patients who want convenient access to their available health results and other health information, without having to navigate a provider-facing electronic health record.
+You do not need to install anything to try the online version.
 
-**What problem does it address?** Health results can be difficult for patients to find and bring to appointments. Patients may also be asked to remember or manually rewrite information that already exists in an electronic health record. This app provides a straightforward patient-facing place to retrieve and review the information returned by the connected record, then prepare selected information to share with a healthcare professional.
+1. Open the [app welcome page](https://trohrig4.github.io/Health-App/launch.html).
+2. Select **Continue to secure sign-in**.
+3. The SMART Health IT sandbox will open. Sign in and choose one of its sample patients.
+4. After sign-in, you should return to the app and see the patient's dashboard.
+5. Use the navigation at the top to explore the available sections: Home, Allergies, Health concerns, Medications, Vaccinations, Lab results, Timeline, and Share.
+6. Open **Lab results** to review available results. If there are at least two dated numeric results for the same test, the app may also show a history chart.
+7. To try the sharing feature, open **Share My Health Information**. Choose the sections you want to include, select an expiry reminder, and choose **Preview what I'll share**.
+8. Review the preview. If it looks right, select **Create my health sharing link**. The app will display a link and QR code.
+9. Open the link or scan the QR code to view the shared summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
 
-**What can a patient do?**
+---
+
+## 1. What can patients do?
+
+The app is designed to make common health information easier to find without having to navigate a provider-focused electronic health record.
+
+Patients can:
 - Sign in through SMART on FHIR.
-- Easily access patient information and available lab results, measurements, allergies, problems, medications, and immunizations.
-- Review record dates and see common measurements in U.S. units when the test and source unit are recognized.
-- Choose which clinical sections to include in a summary.
-- Preview the selected information before sharing.
-- Create a SMART Health Link and QR code.
+- View their available patient information and health records.
+- Review lab results and measurements, including plain-language explanations for common tests.
+- View allergies, health concerns, medications, and immunizations.
+- See dates for records when the source provides them, with the newest records shown first.
+- View a timeline that brings different types of health records together.
+- Choose which sections to include in a health summary.
+- Review the summary before sharing it.
+- Create a shareable link and QR code.
 
-Compared with a basic SMART launch example, this project adds an easy-to-use patient results and records view, plain-language explanations for common lab tests, clinical sections, missing-data messaging, U.S. unit display conversions, a share-selection and preview workflow, and encrypted SMART Health Link/QR sharing.
+The app can only show information that the connected health record makes available. It cannot guarantee that the record contains a patient's complete health history.
 
 ---
 
-## Requirement 2: FHIR data retrieval and use
+## 2. Where does the health information come from?
 
-**Sandbox:** The app connects to the SMART Health IT FHIR R4 simulator.
+The app connects to the **SMART Health IT FHIR R4 sandbox**, which provides fictional patient records for testing.
 
-**FHIR resources requested**
+It reads these FHIR resource types:
 
-| FHIR resource | How the app uses it |
+| FHIR resource | What the app displays |
 | --- | --- |
-| `Patient` | Displays the signed-in patient's name, birth date, and gender. |
-| `Condition` | Displays problems/conditions. |
-| `AllergyIntolerance` | Displays allergy information. |
-| `MedicationRequest` | Displays prescribed medication information and available prescription dates. |
-| `Immunization` | Displays immunizations and administration dates. |
-| `Observation` | Displays laboratory results and other measurements. |
+| `Patient` | The patient's name, birth date, and gender. |
+| `Condition` | Health concerns or conditions. |
+| `AllergyIntolerance` | Allergy information. |
+| `MedicationRequest` | Prescribed medications and available prescription details. |
+| `Immunization` | Immunizations and available dates. |
+| `Observation` | Lab results and other measurements. |
 
-Once the patient signs in, SMART provides the app with the ID of the patient who launched it. The app gets that ID from `client.patient.id`, then uses it to request records for that patient only. It reads the patient's basic details with `client.patient.read()` and searches for the other record types using a request like this:
+### How does the app know which patient's records to request?
 
-```javascript
-client.request("ResourceType?patient=" + encodeURIComponent(patientId) + "&_count=20")
-```
+After the patient signs in, SMART provides the app with the ID of the patient who signed in. The app uses this ID when requesting that patient's records. This helps make sure the app requests records for the patient who started the session.
 
-The `patient=` part of the request tells the FHIR server which patient's records to return. The app takes the results and displays them in the matching sections, such as Lab Results or Medications. When the patient chooses to share information, the app puts the selected records into a FHIR document Bundle. A Bundle is a group of related FHIR resources; its Composition explains what the document contains.
+The app first reads the patient's basic information. It then requests the other resource types separately and places the results into the matching sections of the dashboard.
 
-The sandbox does not support a single request for a complete patient summary (`Patient/$summary`). Instead, the app requests each type of record separately and builds the selected summary in the browser.
+When a patient chooses to share information, the app gathers the selected records into a FHIR document Bundle. A Bundle is a group of related FHIR resources. The Composition resource at the beginning describes the summary.
 
+The sandbox does not provide the complete patient summary through one request, so the app gathers the different types of records separately and builds the selected summary in the browser.
 
 ---
 
-## Requirement 3: SMART workflow and settings
+## 3. How does SMART on FHIR sign-in work?
 
-The app uses SMART on FHIR to connect to the FHIR server through a patient-authorized sign-in process. The workflow is split between `launch.html` and `index.html`.
+SMART on FHIR provides the sign-in and permission process that allows the app to connect to a patient's information. The project uses two main files:
 
-**How the sign-in workflow works**
+- **`launch.html`:** Shows the welcome page and starts the sign-in process when the patient selects **Continue to secure sign-in**.
+- **`index.html`:** Receives the patient after sign-in, connects to the FHIR server, retrieves the permitted information, and displays the dashboard.
 
-1. The patient opens `launch.html` and chooses **Continue to secure sign-in**.
-2. The app calls `FHIR.oauth2.authorize()`. This starts the SMART authorization process and sends the patient to the selected FHIR server.
-3. The patient signs in and selects a synthetic patient in the SMART Health IT sandbox.
-4. The sandbox redirects the browser to the app's registered redirect page, `index.html`.
-5. The app calls `FHIR.oauth2.ready()` to complete the return from authorization and prepare the authorized FHIR client.
-6. The app uses that client to read the signed-in patient's information and request the permitted clinical records.
+### The sign-in process, step by step
 
-**What the SMART settings mean**
+1. The patient opens the app and selects **Continue to secure sign-in**.
+2. The app runs `FHIR.oauth2.authorize()`. This begins the SMART authorization process and sends the patient to the sandbox.
+3. The patient signs in and chooses a sample patient.
+4. The sandbox sends the browser back to the app's return page, `index.html`.
+5. The app runs `FHIR.oauth2.ready()`. This completes the return from sign-in and prepares the authorized connection to the FHIR server.
+6. The app uses that connection to request the patient's permitted health information.
 
-| SMART setting | Purpose in this app |
+### What do the SMART settings mean?
+
+These settings tell the sandbox which app is connecting, where to send the patient after sign-in, and what information the app is asking to read.
+
+| Setting | In everyday language |
 | --- | --- |
-| Launch type | Patient standalone: the patient starts the app independently rather than launching it from inside a provider's EHR. |
-| FHIR server URL (`iss`) | Identifies the FHIR server the app is connecting to. In this project, it is the SMART Health IT R4 simulator URL, including its launch configuration. |
-| Client ID | Identifies this app to the SMART authorization server. The configured value is `my_web_app`; it is a public identifier, not a password or secret. |
-| Scopes | Describe the access the app requests. The app requests patient context, sign-in identity information, and read access to the FHIR resources listed in Requirement 2. |
-| Redirect URI | Tells the authorization server where to return the browser after sign-in: `https://trohrig4.github.io/Health-App/index.html`. It must match the redirect URI registered for the app. |
-| FHIR version | R4, which defines the resource formats and interactions used by this project. |
-| Client type | Public browser-based client. There is no client secret because a secret cannot be kept confidential in a website's browser code. |
+| Launch type: Patient standalone | The patient opens the app themselves. They are not opening it from inside a healthcare provider's EHR. |
+| FHIR server URL (`iss`) | The address of the health information server the app wants to connect to. |
+| Client ID: `my_web_app` | The public identifier the sandbox uses to recognize this app. It is not a password or secret. |
+| Scopes | The permissions the app requests. This project asks for patient sign-in context and read access to the FHIR information listed above. |
+| Redirect URI | The page the sandbox sends the patient back to after sign-in: `https://trohrig4.github.io/Health-App/index.html`. |
+| FHIR version: R4 | The version of the FHIR standard used to describe and exchange the health information. |
+| Client type: Public | The app runs in the browser, so it cannot safely keep a private client secret. No client secret is used. |
 
-**Authorization and access limits**
+### What can the app do with the information?
 
-The app requests read-only access to the listed resources. The requested scopes do not give it permission to create, edit, or delete patient records. The SMART client library handles the authorization response and browser-session token use. The app does not store patient records in its own backend because this project has no backend.
+The app requests read-only access to the listed records. It can display the information, but it does not have permission to create, change, or delete records in the patient's health record.
 
-
-## Requirement 4: Accurate and understandable information
-
-The app aims to make health information easier for patients to find and understand:
-- Results and other records are organized into clearly named sections and can be opened from the top navigation.
-- The health timeline brings available record types together in date order.
-- Medication details such as status, dose, route, schedule, prescriber, dates, and refills are shown when the FHIR record supplies them.
-- Lab-history charts show repeated numeric results over time when at least two dated results are available for the same test.
-- Dates appear beside records when the source includes a date.
-- Dated records are shown from newest to oldest.
-- Some familiar measurements are converted to U.S. units when the test and original unit are recognized. If the app cannot safely identify a conversion, it leaves the original unit unchanged.
-- Common lab tests have short, plain-language explanations.
-- The app explains that seeing no results in a section does not necessarily mean the patient has no health information.
-
-The app treats two situations differently: a request that worked but found no records, and a request that failed or could not be reached. In the second situation, the app tells the patient that the information could not be loaded. It does not incorrectly say that no records exist. The share preview also points out unavailable sections, and the app will not create a link that claims to include a section it could not retrieve.
-
-**What to keep in mind:** The app can only show information the connected sandbox sends back. A result that is not shown might not be in the sandbox, might not have been shared with the app, or might fall outside the records requested. The app cannot confirm that a patient's record is complete and it does not provide medical advice.
+The project is a static website hosted on GitHub Pages. It does not have its own backend server or database for storing patient records.
 
 ---
 
-## Requirement 5: Responsible development
+## 4. Making health information easier to understand
 
-**Synthetic data:** The app uses synthetic patients from the SMART Health IT R4 simulator. It is not intended to access real patient records for this demonstration.
+Health information can be difficult to interpret when it is spread across different parts of a medical record. This app brings available information into clearly named sections and uses plain-language descriptions where possible.
 
-**Secret protection:** The app is a public browser-based client. It does not contain a client secret. The client ID is a public identifier, not a credential. The SMART client library manages the authorization response and access token for the browser session. Do not put passwords, access tokens, private keys, or other secrets in this public repository, README, screenshots, or recording.
+Some features include:
+- A timeline that organizes available records by date.
+- Newest-first ordering for dated records.
+- Medication details such as status, dose, route, schedule, prescriber, dates, and refills when those details are included in the source record.
+- Lab-history charts when there are at least two dated numeric results for the same test.
+- Short, plain-language explanations for common lab tests.
+- Conversion of certain recognized measurements into familiar U.S. units. If the app cannot confidently identify a supported conversion, it keeps the original value and unit.
 
-**Read-only access:** The app requests read scopes for the listed FHIR resources. It does not create, edit, or delete patient records.
+### What if a section is empty or does not load?
 
-**Known limitations:**
-- This is a demonstration app, not a production clinical system.
-- The sandbox may have incomplete or changing synthetic records.
-- The app requests up to 20 records per clinical resource type and does not currently provide a complete record-history or pagination workflow.
-- U.S. unit conversion is limited to recognized LOINC tests and supported source units; other values remain in their supplied units.
-- The sharing feature uses a public demonstration hosting service. Anyone who obtains a generated link or QR code may be able to access the shared summary.
-- The selected expiry is an expiry reminder in the SMART Health Link payload. The demo hosting service may not automatically block access or revoke the hosted file when that time passes.
-- The app has no verified server-side revocation workflow for previously created links.
+An empty section does not always mean the patient has no information about that topic. The connected sandbox may not have any records for that section, or the information may not have been included in the response.
 
-Do not use this demonstration to share real patient information.
+The app also distinguishes between a successful request that returned no records and a request that failed. If it cannot load a section, it tells the patient rather than suggesting that no records exist. The sharing preview identifies sections that could not be loaded, and the app will not create a link that says it includes information it could not retrieve.
+
+The app cannot confirm that a patient's record is complete and does not provide medical advice.
 
 ---
 
-## Requirement 6: “Kill the Clipboard” patient sharing feature
+## 5. Privacy, security, and current limitations
 
-**This requirement applies to this project.** The app is patient-facing and includes an IPS-style summary, SMART Health Link, and QR code sharing.
+This project is a learning demonstration, not a production healthcare application.
 
-The patient chooses which sections to include: Problems, Allergies, Medications, Immunizations, and Labs & Observations. Basic Patient information is included automatically. Before sharing, the patient can review a preview showing the selected sections and records.
+- **Fictional records:** The app uses sample patients from the SMART Health IT R4 sandbox. It is not intended for real patient information.
+- **No client secret:** The app is a public website. Its Client ID identifies the app, but it is not a password. A private secret cannot be protected in browser code.
+- **Read-only access:** The app requests permission to read the listed FHIR resources. It does not create, edit, or delete health records.
+- **Browser session:** The SMART client library handles the authorization response and access token for the browser session. The project does not have its own backend database for patient records.
+- **Limited record requests:** The app requests up to 20 records per clinical resource type. It does not yet provide a complete record-history or pagination workflow.
+- **Limited unit conversions:** Only recognized tests and supported source units are converted. Other results remain in their original units.
+- **Sharing link access:** The sharing feature uses a public demonstration hosting service. Anyone who obtains a generated link or QR code may be able to access the shared summary.
+- **Expiry is not guaranteed:** The selected expiry is included as an expiry reminder in the SMART Health Link. The demo hosting service may not automatically block access or remove the hosted file when that time passes.
+- **No confirmed link revocation:** The app does not currently have a verified server-side process for turning off previously created links.
 
-When the patient creates a link, the app:
-1. Collects the Patient information and the selected records into a FHIR document Bundle. A Composition at the start of the Bundle describes the summary.
-2. Encrypts the summary in the browser using the JOSE library and AES-256-GCM (`A256GCM`). Encryption scrambles the contents so they can only be read by someone with the information needed to decrypt them.
-3. Sends the encrypted file to the public demonstration sharing service.
-4. Creates a SMART Health Link with the information a compatible viewer needs to find and decrypt the summary.
-5. Shows the patient a link and a QR code. The recipient can open the link or scan the code in the SMART Health Link viewer.
+**Please do not use this demonstration to access or share real patient information.**
 
-A healthcare professional who receives the link or scans the QR code can open the summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html). This may reduce repeated intake questions and manual typing because the patient can share selected information that is already in the electronic record, rather than having to remember or write it all down again.
+---
 
-**What works now:** Section selection, preview, encrypted upload, SMART Health Link creation, QR display, and opening the link in the demonstration viewer. The Share section also shows a session-only history of successful link creations (up to 20 entries). It records the creation time and selected sections, not the actual link or health information, and clears when the patient signs out or ends the browser session.
+## 6. “Kill the Clipboard” patient sharing
 
-**Ideas for future improvements:**
+The sharing feature is intended to help patients bring relevant health information to a healthcare professional without having to rewrite everything by hand.
 
-- **Make shared links safer:** Move from the public demo hosting service to a more reliable service designed for sharing health information. The new service should be able to make links stop working when they expire and let the patient turn off a link when it is no longer needed.
-- **Make sharing easier for healthcare professionals:** Test the link and QR code with more compatible apps and viewers so recipients have a better chance of opening the summary without extra steps.
-- **Check the summary more thoroughly:** Add more checks to make sure the health information is organized correctly and follows the International Patient Summary (IPS) format before it is shared.
+### How sharing works
 
-These are future goals, not features that are currently available. Until they are completed and tested, this project should only be used with synthetic demonstration data—not real patient information.
+1. The patient chooses which sections to share: Problems, Allergies, Medications, Immunizations, and Labs & Observations. Basic Patient information is included automatically.
+2. The patient reviews a preview of the selected information.
+3. The app gathers the selected records into a FHIR document Bundle. A Composition describes the contents of the summary.
+4. The app encrypts the summary in the browser using AES-256-GCM (`A256GCM`). Encryption protects the contents so that someone needs the appropriate information in the SMART Health Link to read them.
+5. The encrypted file is sent to the public demonstration hosting service.
+6. The app creates a SMART Health Link and displays it as a link and QR code.
+7. A recipient can open the link or scan the QR code using the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
+
+This could help reduce repeated intake questions and manual typing by giving patients a way to share selected information that is already in their electronic record.
+
+### What works now?
+
+The current app supports section selection, previewing, encrypted upload, SMART Health Link creation, QR code display, and opening the link in the demonstration viewer.
+
+The Share section also keeps a short history of successful link creations during the current browser session (up to 20 entries). It records when a link was created and which sections were selected. It does not save the link itself or the health information. This history clears when the patient signs out or ends the browser session.
+
+### What could be improved next?
+
+- **Safer sharing links:** Use a hosting service designed for sensitive health information that can reliably expire links and let patients revoke them.
+- **Easier access for healthcare professionals:** Test the links and QR codes with more compatible apps and viewers.
+- **More IPS checks:** Add further checks to make sure the shared summary follows the International Patient Summary (IPS) format.
+
+These are future improvements, not features that are currently complete. Until the app has been properly secured and tested for real-world use, it should only be used with fictional demonstration data.
 
 ---
 
 ## Project files
 
-| File | Purpose |
+| File | What it does |
 | --- | --- |
-| `launch.html` | Displays the welcome screen and starts patient standalone SMART authorization after the patient selects **Continue to secure sign-in**. |
-| `index.html` | Receives the authorization response, retrieves FHIR data, displays the patient summary, and creates share links/QR codes. |
-| `health.html` | Simple static hosting check. |
-| `.nojekyll` | Helps GitHub Pages serve the repository files as-is. |
-| `README.md` | Project overview, launch instructions, and credential requirement explanations. |
+| `launch.html` | Displays the welcome page and starts SMART sign-in. |
+| `index.html` | Receives the patient after sign-in, retrieves health information, displays the dashboard, and creates share links and QR codes. |
+| `health.html` | A simple page used to check that static hosting is working. |
+| `.nojekyll` | Helps GitHub Pages serve the repository files as they are. |
+| `README.md` | This guide to the project, how to try it, and how it works. |
 
-## Technology and references
+## Technology and helpful references
 
-- [FHIR R4](https://hl7.org/fhir/R4/)
-- [SMART App Launch](https://hl7.org/fhir/smart-app-launch/)
-- [SMART Health IT Sandbox](https://launch.smarthealthit.org/)
-- [FHIR International Patient Summary](https://hl7.org/fhir/uv/ips/)
-- [SMART Health Links specification](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
-- [fhirclient JavaScript library](https://github.com/smart-on-fhir/client-js)
-- [GitHub Pages](https://docs.github.com/en/pages)
+- [FHIR R4](https://hl7.org/fhir/R4/) — the standard used to represent and exchange health information.
+- [SMART App Launch](https://hl7.org/fhir/smart-app-launch/) — the framework used for app authorization and connection to the health record.
+- [SMART Health IT Sandbox](https://launch.smarthealthit.org/) — the test environment with fictional patient records.
+- [FHIR International Patient Summary](https://hl7.org/fhir/uv/ips/) — a standard for sharing a concise patient summary.
+- [SMART Health Links specification](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) — the specification behind the health-sharing links.
+- [fhirclient JavaScript library](https://github.com/smart-on-fhir/client-js) — the library used by the app to connect to the FHIR server.
+- [GitHub Pages](https://docs.github.com/en/pages) — the service hosting the app.
