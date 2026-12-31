@@ -55,6 +55,10 @@ Patients can:
 
 The app can only show information that the connected health record makes available. It cannot guarantee that the record contains a patient's complete health history.
 
+### How this builds on the starter app
+
+This project develops the basic SMART on FHIR connection into a more complete patient-facing experience. In addition to signing in and retrieving FHIR data, it adds a patient-friendly dashboard, separate sections for clinical information, a health timeline, lab explanations using LOINC reference CSV files, lab-history charts when enough results are available, and a sharing workflow that lets patients select and preview information before creating an encrypted SMART Health Link and QR code. It also distinguishes sections that return no records from sections whose requests are unavailable.
+
 ---
 
 ## 2. Where does the health information come from?
@@ -112,9 +116,9 @@ The work is separated across JavaScript files in the `js/` folder. In particular
 2. The app runs `FHIR.oauth2.authorize()`. This begins the SMART authorization process and sends the patient to the sandbox.
 3. The patient signs in and chooses a sample patient.
 4. The sandbox sends the browser back to the app's return page, `index.html`.
-5. The browser returns to `index.html` with the authorization response, including an authorization code. The SMART JavaScript client library (`fhirclient` 3.0.1) handles the OAuth authorization-code flow, including the PKCE protection used by this public browser app.
-6. `FHIR.oauth2.ready()` processes the authorization response and completes the library-managed token exchange. In the authorization-code flow, the code is exchanged at the sandbox token endpoint for an access token; PKCE binds that exchange to the browser session that started the sign-in. The library then provides the authorized FHIR client to the app.
-7. The app calls `initializePatientData()` in `js/patient-data.js`. That function calls `FHIR.oauth2.ready()`, loads the LOINC reference files, and then runs `loadSummary()`. The authorized client uses the access token for the permitted FHIR requests. After the data is retrieved, the display callback supplied by `index.html` runs `showSummary()` in `js/health-display.js`.
+5. The sandbox redirects the browser to `index.html` with the authorization response, including an authorization code.
+6. The inline script in `index.html` calls `initializePatientData()` in `js/patient-data.js`. That function calls `FHIR.oauth2.ready()` once. The `fhirclient` 3.0.1 library processes the authorization response and handles the library-managed authorization-code token exchange with the sandbox. PKCE protects the exchange by binding the code redemption to the browser authorization flow that started sign-in. The library provides the app with an authorized FHIR client.
+7. After the client is ready, `initializePatientData()` loads the two LOINC CSV reference files and then calls `loadSummary()`. The authorized client uses its access token to make the permitted FHIR requests. When the records have been retrieved, the callback supplied by `index.html` runs `showSummary()` in `js/health-display.js` to display the dashboard.
 
 ### What do the SMART settings mean?
 
