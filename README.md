@@ -8,7 +8,7 @@ Patients can also choose which information they want to share with a healthcare 
 
 The goal is simple: make health information easier to find, understand, and share.
 
-**[Open the app](https://trohrig4.github.io/Health-App/launch.html)**  
+**Starting link for reviewers:** [Open the app welcome page](https://trohrig4.github.io/Health-App/launch.html)  
 **[View the GitHub repository](https://github.com/Trohrig4/Health-App)**
 
 > **Demo only:** This project uses fictional patient information from the SMART Health IT sandbox. It is for learning and demonstration, not for real medical care. The sharing feature uses a public demonstration service. Do not use it to share real patient information.
@@ -28,6 +28,13 @@ You do not need to install anything to try the online version.
 7. To try the sharing feature, open **Share My Health Information**. Choose the sections you want to include, select an expiry reminder, and choose **Preview what I'll share**.
 8. Review the preview. If it looks right, select **Create my health sharing link**. The app will display a link and QR code.
 9. Open the link or scan the QR code to view the shared summary in the [SMART Health Link viewer](https://viewer.tcpdev.org/shlink.html).
+
+### Reviewer test instructions
+
+- **Starting URL:** `https://trohrig4.github.io/Health-App/launch.html`
+- **Test environment:** SMART Health IT R4 sandbox (`https://launch.smarthealthit.org/`) using its built-in synthetic sample-patient sign-in. No separate app username or password is provided by this project; follow the sandbox's sign-in and sample-patient selection screens.
+- **Launch configuration:** Patient standalone launch (launch type `3` in the sandbox launch options), with the app's `iss` pointing to the R4 sandbox FHIR endpoint. The app uses client ID `my_web_app` and returns to `https://trohrig4.github.io/Health-App/index.html`.
+- **One way to verify it works:** After signing in and reaching the dashboard, open **Lab results**. Confirm that available Observation records appear with their dates, values, and units. If the selected sample patient has enough dated numeric results for a test, a history chart may also appear.
 
 ---
 
@@ -69,7 +76,20 @@ It reads these FHIR resource types:
 
 After the patient signs in, SMART provides the app with the ID of the patient who signed in. The app uses this ID when requesting that patient's records. This helps make sure the app requests records for the patient who started the session.
 
-The app first reads the patient's basic information. It then requests the other resource types separately and places the results into the matching sections of the dashboard.
+The app first reads the patient's basic information. It then requests the other resource types separately and places the results into the matching sections of the dashboard. In `js/patient-data.js`, `loadSummary()` starts these reads together with `Promise.all()`. The `search()` helper makes each patient-scoped search request and processes the returned FHIR Bundle. The app requests up to 20 records for each searched resource type.
+
+### Example FHIR reads used by the app
+
+| Resource | Request used by the app | How the response is used |
+| --- | --- | --- |
+| `Patient` | `client.patient.read()` | Retrieves the signed-in patient's basic demographic information for the dashboard. |
+| `Condition` | `Condition?patient={id}&_count=20` | Supplies the patient's recorded health concerns or conditions. |
+| `AllergyIntolerance` | `AllergyIntolerance?patient={id}&_count=20` | Supplies the recorded allergy and intolerance information. |
+| `MedicationRequest` | `MedicationRequest?patient={id}&_count=20` | Supplies prescription-request records and the medication details available in those records. |
+| `Immunization` | `Immunization?patient={id}&_count=20` | Supplies recorded immunizations and available dates. |
+| `Observation` | `Observation?patient={id}&_count=20` | Supplies laboratory results and other measurements shown in the Lab Results and related views. |
+
+For the five search requests, `{id}` is the patient ID returned by the authorized SMART client. In the code, the request is made with `client.request()` and the patient ID is URL-encoded before it is added to the query string. The response is expected to be a FHIR `Bundle`; the app extracts the resources from its entries and passes them to the dashboard display logic.
 
 When a patient chooses to share information, the app gathers the selected records into a FHIR document Bundle. A Bundle is a group of related FHIR resources. The Composition resource at the beginning describes the summary.
 
@@ -92,8 +112,9 @@ The work is separated across JavaScript files in the `js/` folder. In particular
 2. The app runs `FHIR.oauth2.authorize()`. This begins the SMART authorization process and sends the patient to the sandbox.
 3. The patient signs in and chooses a sample patient.
 4. The sandbox sends the browser back to the app's return page, `index.html`.
-5. The app runs `FHIR.oauth2.ready()`. This completes the return from sign-in and prepares the authorized connection to the FHIR server.
-6. The app calls `initializePatientData()` in `js/patient-data.js`. That function uses the authorized connection to request the patient's permitted health information. After the data is retrieved, it calls the display callback supplied by `index.html`, which runs `showSummary()` in `js/health-display.js`.
+5. The browser returns to `index.html` with the authorization response, including an authorization code. The SMART JavaScript client library (`fhirclient` 3.0.1) handles the OAuth authorization-code flow, including the PKCE protection used by this public browser app.
+6. `FHIR.oauth2.ready()` processes the authorization response and completes the library-managed token exchange. In the authorization-code flow, the code is exchanged at the sandbox token endpoint for an access token; PKCE binds that exchange to the browser session that started the sign-in. The library then provides the authorized FHIR client to the app.
+7. The app calls `initializePatientData()` in `js/patient-data.js`. That function calls `FHIR.oauth2.ready()`, loads the LOINC reference files, and then runs `loadSummary()`. The authorized client uses the access token for the permitted FHIR requests. After the data is retrieved, the display callback supplied by `index.html` runs `showSummary()` in `js/health-display.js`.
 
 ### What do the SMART settings mean?
 
@@ -102,12 +123,25 @@ These settings tell the sandbox which app is connecting, where to send the patie
 | Setting | In everyday language |
 | --- | --- |
 | Launch type: Patient standalone | The patient opens the app themselves. They are not opening it from inside a healthcare provider's EHR. |
-| FHIR server URL (`iss`) | The address of the health information server the app wants to connect to. |
+| FHIR server URL (`iss`) | The R4 sandbox FHIR endpoint. `launch.html` builds the `iss` value from `https://launch.smarthealthit.org/v/r4/sim/` plus the encoded patient-standalone launch options and the `/fhir` endpoint. |
 | Client ID: `my_web_app` | The public identifier the sandbox uses to recognize this app. It is not a password or secret. |
-| Scopes | The permissions the app requests. This project asks for patient sign-in context and read access to the FHIR information listed above. |
-| Redirect URI | The page the sandbox sends the patient back to after sign-in: `https://trohrig4.github.io/Health-App/index.html`. |
+| Requested scopes | The exact scope string is `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read`. |
+| Redirect URI | `index.html`, which resolves to `https://trohrig4.github.io/Health-App/index.html`. This is where the sandbox returns the browser after authorization. |
 | FHIR version: R4 | The version of the FHIR standard used to describe and exchange the health information. |
 | Client type: Public | The app runs in the browser, so it cannot safely keep a private client secret. No client secret is used. |
+
+### What the requested scopes mean
+
+- `launch/patient` requests a patient standalone launch context so the sandbox can identify the patient selected during sign-in.
+- `openid` requests OpenID Connect identity information as part of sign-in.
+- `fhirUser` requests the FHIR user identity associated with the authenticated session.
+- Each `patient/[Resource].read` scope requests read access to that specific resource type for the patient in the launch context. The app asks for Patient, AllergyIntolerance, Condition, MedicationRequest, Immunization, and Observation read scopes; it does not request write scopes.
+
+The sandbox's authorization server may grant the requested permissions according to its configuration. The app can only make requests allowed by the resulting authorized session.
+
+### How the authorization code becomes an access token
+
+Because this is a browser-based public client, the app does not use a client secret. The SMART client library handles the browser-side OAuth 2.0 authorization-code flow and PKCE. PKCE uses a per-authorization code verifier and its corresponding challenge so that the authorization code can be redeemed by the same client flow that initiated sign-in. After the sandbox redirects back to the registered redirect URI, `FHIR.oauth2.ready()` lets `fhirclient` process the response and complete the token exchange. The resulting access token is then used by the authorized client when it makes FHIR requests. The app does not manually construct or send the token exchange request.
 
 ### What can the app do with the information?
 
@@ -153,6 +187,10 @@ An empty section does not always mean the patient has no information about that 
 
 The app also distinguishes between a successful request that returned no records and a request that failed. If it cannot load a section, it tells the patient rather than suggesting that no records exist. The sharing preview identifies sections that could not be loaded, and the app will not create a link that says it includes information it could not retrieve.
 
+For example, a `MedicationRequest` is a prescription-request record. Its presence does not prove that the patient filled the prescription or is currently taking the medication. The app displays the information available in the record rather than treating it as confirmation of current use.
+
+A missing value is shown as unavailable/not recorded where the relevant display supports that fallback. A successful search that returns no entries is treated as an empty section; a request error is treated as unavailable rather than being presented as proof that the patient has no records. For example, an empty allergy response means that the server returned no allergy records in that response, not that the patient definitely has no allergies.
+
 The app cannot confirm that a patient's record is complete and does not provide medical advice.
 
 ---
@@ -162,9 +200,9 @@ The app cannot confirm that a patient's record is complete and does not provide 
 This project is a learning demonstration, not a production healthcare application.
 
 - **Fictional records:** The app uses sample patients from the SMART Health IT R4 sandbox. It is not intended for real patient information.
-- **No client secret:** The app is a public website. Its Client ID identifies the app, but it is not a password. A private secret cannot be protected in browser code.
+- **No client secret:** The app is a public website. Its Client ID identifies the app, but it is not a password. A private secret cannot be protected in browser code, so no client secret is included in the repository or client-side application.
 - **Read-only access:** The app requests permission to read the listed FHIR resources. It does not create, edit, or delete health records.
-- **Browser session:** The SMART client library handles the authorization response and access token for the browser session. The project does not have its own backend database for patient records.
+- **Browser session and tokens:** The SMART `fhirclient` library handles the authorization response, PKCE flow, token exchange, and authorized client session in the browser. Access tokens are not hard-coded into the source files, committed to GitHub, or included in the app's health-summary export. The project has no backend database for patient records. During a recording, token values and other session credentials should remain off-screen.
 - **Limited record requests:** The app requests up to 20 records per clinical resource type. It does not yet provide a complete record-history or pagination workflow.
 - **Limited unit conversions:** Only recognized tests and supported source units are converted. Other results remain in their original units.
 - **Sharing link access:** The sharing feature uses a public demonstration hosting service. Anyone who obtains a generated link or QR code may be able to access the shared summary.
